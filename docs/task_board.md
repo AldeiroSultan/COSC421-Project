@@ -10,8 +10,8 @@ MF-0001 (project skeleton) and MF-0002 (git conventions, CLAUDE.md, this board) 
 
 | ID | Branch | Task | Owner | Week | Needs |
 |---|---|---|---|---|---|
-| MF-0003 | `MF-0003` | Download per-cable detail files | John | 1 | none |
-| MF-0004 | `MF-0004` | Clean landing points and cable landings | John | 1 | MF-0003 |
+| MF-0003 | `MF-0003` | Download per-cable detail files | Su | 1 | none |
+| MF-0004 | `MF-0004` | Clean landing points and cable landings | Su | 1 | MF-0003 |
 | MF-0005 | `MF-0005` | Build the country network | Su | 1 | MF-0004 |
 | MF-0006 | `MF-0006` | Baseline metrics and random network comparison | Su | 1 | MF-0005 |
 | MF-0007 | `MF-0007` | Targeted failure simulation | Sultan | 1 | MF-0005 |
@@ -19,11 +19,11 @@ MF-0001 (project skeleton) and MF-0002 (git conventions, CLAUDE.md, this board) 
 | MF-0009 | `MF-0009` | Milestone report (due Nov 6) | All | 2 | MF-0006, MF-0007 |
 | MF-0010 | `MF-0010` | Corridor polygons and cables in each corridor | John | 2 | MF-0004 |
 | MF-0011 | `MF-0011` | Corridor failure simulation | Sultan | 2 | MF-0007, MF-0010 |
-| MF-0012 | `MF-0012` | Articulation points and countries cut off in several scenarios | Su | 2 | MF-0011 |
-| MF-0013 | `MF-0013` | Check the Red Sea scenario against the 2024 cuts | John | 2 | MF-0011 |
+| MF-0012 | `MF-0012` | Articulation points and countries cut off in several scenarios | Sultan | 2 | MF-0011 |
+| MF-0013 | `MF-0013` | Check the Red Sea scenario against the 2024 cuts | Su | 2 | MF-0011 |
 | MF-0014 | `MF-0014` | Test new cable connections | Su | 2 | MF-0012 |
 | MF-0015 | `MF-0015` | Map figures for the report | John | 2 | MF-0010, MF-0012 |
-| MF-0016 | `MF-0016` | Comparison figures for the report | Sultan | 2 | MF-0011, MF-0014 |
+| MF-0016 | `MF-0016` | Comparison figures for the report | Su | 2 | MF-0011, MF-0014 |
 | MF-0017 | `MF-0017` | Final report and video script | All | 2 | everything above |
 
 Week 1 is Oct 27 to Nov 2. Week 2 is Nov 3 to Nov 9.
@@ -59,7 +59,7 @@ Definitions used everywhere:
 
 ## MF-0003 | Download per-cable detail files
 
-- Owner: John. Week 1. Needs: none.
+- Owner: Su (taken over from John). Week 1. Needs: none.
 - File: `R/01_download_data.R`, `docs/data_notes.md`
 
 What to do:
@@ -72,7 +72,7 @@ Done when: running the script on an empty `data/raw/` gives the three geo files 
 
 ## MF-0004 | Clean landing points and cable landings
 
-- Owner: John. Week 1. Needs: MF-0003.
+- Owner: Su (taken over from John). Week 1. Needs: MF-0003.
 - File: `R/02_clean_data.R`, `docs/data_notes.md`
 
 What to do:
