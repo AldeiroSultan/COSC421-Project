@@ -1,0 +1,109 @@
+% Related Work. Included from main.tex with \input{related-work}.
+
+\section{Related Work}
+\label{sec:related}
+
+This study draws on four bodies of work, which are how networks respond to failure, network studies of the cable system itself, the hazards that damage cables, and adding links to make a network harder to break.
+Each one is reviewed below, followed by the gap that this study addresses.
+
+\subsection{Failure and Attack Tolerance in Complex Networks}
+
+Robustness is usually measured by how quickly the giant component shrinks as nodes are removed, where the giant component is the largest group of nodes that can still reach each other.
+The order in which nodes are removed matters a great deal.
+Albert, Jeong and Barab\'asi showed that networks with a few very well connected nodes survive random failure but fall apart when those nodes are targeted \citep{albert2000}.
+In addition, Cohen et al.\ found that the physical structure of the Internet survives the random loss of a very large share of its nodes \citep{cohen2000}.
+Holme et al.\ then compared several ways of choosing what to remove, including recalculating a centrality measure after every removal \citep{holme2002}.
+One such measure is betweenness centrality, which is the share of shortest paths between all pairs of nodes that pass through a node, and it is the measure used in this study.
+Removing the top node, recalculating and repeating is now the standard targeted attack, so we run it first in order to compare our numbers with earlier work.
+
+However, all of this work removes things in order of their importance to the network.
+It does not ask where the removed things are located on a map, and a regional event poses exactly this question.
+
+\subsection{Network Studies of the Submarine Cable System}
+
+Several studies have modeled the cable system as a network.
+Omer, Nilchiani and Mostashari looked early on for the links whose loss would hurt the global system most \citep{omer2009, franken2022}.
+Zhang et al.\ built a country-level network from the Infrapedia database and found that countries beside strait chokepoints hold key positions, and that removing high-betweenness nodes sharply reduces network function \citep{zhang2022}.
+Xie and Wang mapped the spatial pattern of the network and ranked strategic pivots and channels, with Singapore first among the pivots and the Gulf of Aden and the Strait of Malacca first among the channels \citep{xiewang2023}.
+Their channels are located where our corridors are, but their abstract reports a ranking and not a simulation of losing every cable in a channel.
+Another study, which uses ports as nodes, finds that the network holds up against random attack and is vulnerable to deliberate attack, more so when the attack goes after betweenness than after degree \citep{xie2022vulnerability}.
+\todo{Read this paper in full and confirm its authors, journal and year before relying on this sentence.}
+
+The closest study to ours is by Franken et al., who ask how vulnerable each country is to cable failure \citep{franken2022}.
+Like us, they model countries and territories as a multigraph, so parallel cables stay separate, and they also count cross-border land cables as alternatives, which we do not.
+Their scenarios remove the top one, two or three cables of a country, ranked by bandwidth, and they justify the two-cable case with the 2006 Taiwan and 2008 Egypt incidents, where several cables were lost at about the same time.
+They find 15 states and territories with no redundancy and 28 with partial redundancy, and the less developed countries are the more exposed.
+However, the cables they remove are the biggest ones of a single country, and the measure is the bandwidth that country keeps.
+Because of this, their design cannot show one regional event removing cables for many countries at once, or how the network splits.
+
+Other work maps the system without breaking it.
+Bischof, Fontugne and Bustamante argued that researchers had treated the submarine network as a black box, and they set out an agenda for characterizing it \citep{bischof2018}.
+Nautilus maps Internet links seen in measurements to the cables that carry them \citep{nautilus2023}.
+Both show that routes that look independent can depend on one cable, which is the same dependence that our shared corridors model.
+
+\subsection{Hazards and Observed Cable Failures}
+
+Cable faults are common, and most of them are local.
+Franken et al.\ cite industry data for about 100 faults a year, with fishing behind 38\%, dragged anchors behind 25\%, and environmental hazards such as seaquakes and currents behind 14\% \citep{franken2022}.
+Yeo et al.\ matched a 40-year database of 5,113 cable faults to 24 island groups and found that over 75\% of faults on island-connecting systems happened within 300 km of a coast, and that 71.4\% had human causes.
+They found no significant link between natural hazard exposure and fault occurrence, although extreme events can still damage several cables at once.
+They also report that small island developing states have fewer international cables (3.9 on average, compared with 6.9 elsewhere) and are farther from repair hubs \citep{yeo2026}.
+This work is about fault statistics, so it does not follow what the faults do to connectivity.
+
+Three events show one local cause removing several cables.
+After the 2006 earthquake near Taiwan, telecommunications across Asia were disrupted and repairs were expected to take weeks \citep{aljazeera2006, franken2022}.
+In January 2022 an eruption near Tonga damaged the international cable and a domestic one, and the country went offline \citep{tome2022}.
+On 24 February 2024 the Seacom and AAE-1 cables in the Red Sea failed within minutes of each other, while EIG had already been down since a cut in December.
+The cause was never confirmed, and the leading explanation is the anchor of the ship Rubymar \citep{kentik2024, belson2024}.
+The effect on traffic also varied, since Kentik saw disruptions for networks in East Africa, Djibouti and the Gulf, while Cloudflare's Radar data showed no loss of traffic in the East African countries said to be affected \citep{kentik2024, belson2024}.
+Thus, a cut cable does not always mean a visible outage, and this matters for our validation.
+
+\subsection{Geographically Correlated Failures}
+
+A separate line of work studies networks that fail because of one physical event.
+Neumayer, Zussman, Cohen and Modiano treat a disaster as a line segment or a disk on a planar network, give algorithms to find the worst location, and test them on a real backbone \citep{neumayer2011}.
+Neumayer, Efrat and Modiano also study failures after a randomly placed geographic disaster, which captures damage that is not an attack \citep{neumayer2010}.
+These papers justify a location-based failure.
+However, they use idealized shapes on land-based fiber, and they do not work with the corridors of known submarine events or with the countries that depend on them.
+
+\subsection{Improving Robustness by Adding Links}
+
+Schneider et al.\ showed that swapping the ends of edges can raise robustness against malicious attack a lot while leaving every node's degree unchanged \citep{schneider2011}.
+Beygelzimer et al.\ studied how changing a limited number of edges alters robustness \citep{beygelzimer2005}.
+For the cable system, Yeo et al.\ conclude that small island states need more redundancy \citep{yeo2026}.
+These methods treat the network as an abstract graph, but a real cable has a route.
+That route can pass through the same hazard zone as the cables it is meant to back up, and in that case the new cable helps nobody.
+
+\subsection{Gap and How We Address It}
+
+Table~\ref{tab:related} compares the studies closest to ours.
+
+\begin{table}[t]
+  \centering
+  \caption{Closest earlier studies compared with this study. ``Not described'' means the source we read does not say.}
+  \label{tab:related}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{p{2.4cm}p{2.4cm}p{3.4cm}p{2.9cm}p{2.0cm}p{1.4cm}}
+    \toprule
+    Study & Nodes & Failures simulated & What is measured & Failures chosen by place & New links tested \\
+    \midrule
+    Zhang et al.\ \citeyearpar{zhang2022} & Countries and regions & Removal of nodes, high betweenness stressed & Network function & Not described & No \\
+    Franken et al.\ \citeyearpar{franken2022} & Countries and territories & Top 1, 2 or 3 cables of each country by bandwidth & Bandwidth each country keeps & No, chosen by bandwidth & No \\
+    Yeo et al.\ \citeyearpar{yeo2026} & 24 island groups & None, historical faults only & Fault counts, hazard exposure & Hazard exposure near islands & No \\
+    Neumayer et al.\ \citeyearpar{neumayer2011} & Planar fiber network & Disk and line-segment disasters & Capacity and connectivity lost & Yes, idealized shapes & No \\
+    This study & Countries and territories & Highest-betweenness removal and named corridors & Giant component, countries cut off & Yes, real event corridors & Yes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We did not find a study that compares the removal of the most central countries with the removal of every cable through a real corridor, using one global network and one unit, which is cable-level links removed.
+Franken et al.\ do lose several cables at once, but they pick the largest cables of a country and not the ones that share a location.
+A shared corridor can take out all of a country's cables together, however many it has, so we model that case and follow what happens to the whole network.
+
+In addition, rankings by centrality or redundancy describe one country at a time, so we count the countries that lose access in more than one scenario.
+Methods for adding links treat the network as abstract, so we test candidate cables against the same corridor scenarios.
+Finally, we compare the Red Sea scenario with a documented event.
+
+Our model also has limits that earlier work handles better.
+Franken et al.\ weight cables by bandwidth and count land cables, while our network is unweighted and uses submarine links only, so the two approaches answer different questions.
