@@ -1,0 +1,51 @@
+measure,rank,country,value
+degree,1,United States,72
+degree,2,France,68
+degree,3,Portugal,59
+degree,4,Egypt,58
+degree,5,Italy,58
+degree,6,Spain,57
+degree,7,Saudi Arabia,56
+degree,8,United Arab Emirates,56
+degree,9,India,54
+degree,10,Oman,53
+betweenness,1,United States,0.4321629394262346
+betweenness,2,United Kingdom,0.13049362072336654
+betweenness,3,France,0.09786542057242732
+betweenness,4,Spain,0.07394574039497967
+betweenness,5,Australia,0.045797365066644086
+betweenness,6,Singapore,0.041188778674813124
+betweenness,7,Brazil,0.040014629346781974
+betweenness,8,Oman,0.03584901813223444
+betweenness,9,Malaysia,0.03477710290475162
+betweenness,10,Portugal,0.030053324409928188
+closeness,1,United States,0.5973597359735974
+closeness,2,France,0.5603715170278638
+closeness,3,Spain,0.5370919881305638
+closeness,4,United Kingdom,0.5355029585798816
+closeness,5,Malaysia,0.5041782729805014
+closeness,6,Singapore,0.5041782729805014
+closeness,7,Thailand,0.4891891891891892
+closeness,8,Indonesia,0.48787061994609165
+closeness,9,China,0.48010610079575594
+closeness,10,Vietnam,0.48010610079575594
+eigenvector,1,France,1
+eigenvector,2,Egypt,0.945951959694589
+eigenvector,3,United Arab Emirates,0.9332333365622687
+eigenvector,4,Saudi Arabia,0.9332333365622685
+eigenvector,5,Italy,0.9276628130623747
+eigenvector,6,India,0.9024197120886034
+eigenvector,7,Pakistan,0.9006751868177045
+eigenvector,8,Portugal,0.8953444870330206
+eigenvector,9,Spain,0.8863512752566794
+eigenvector,10,Oman,0.8862956381140861
+pagerank,1,United States,0.027296900202420767
+pagerank,2,United Kingdom,0.014860399813734295
+pagerank,3,France,0.014794894359137235
+pagerank,4,Italy,0.012659250460629098
+pagerank,5,Portugal,0.012403491054567783
+pagerank,6,Egypt,0.012067057403858234
+pagerank,7,Oman,0.012033383535638965
+pagerank,8,Spain,0.011961802891466687
+pagerank,9,Saudi Arabia,0.011642680015835705
+pagerank,10,United Arab Emirates,0.011642680015829033
