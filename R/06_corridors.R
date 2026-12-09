@@ -10,9 +10,9 @@ build_corridors <- function() {
   if (!file.exists(route_file)) {
     stop("Missing data/raw/cable_geo.json. Restore the route snapshot described in docs/data_notes.md into data/raw.", call. = FALSE)
   }
-  if (!file.exists(landings_file)) stop("Missing cable_landings.csv from MF-0004.", call. = FALSE)
+  if (!file.exists(landings_file)) stop("Missing cable_landings.csv. Run R/02_clean_data.R first.", call. = FALSE)
 
-  # Approximate study areas from the task board, not historical outage footprints.
+  # Approximate study areas, not historical outage footprints.
   corridors <- study_corridors()
   bounds <- st_drop_geometry(corridors)
   active <- read_csv(landings_file, show_col_types = FALSE) |>
@@ -65,8 +65,8 @@ build_corridors <- function() {
   print(count(corridor_cables, corridor, name = "n_cables"))
   print(left_join(corridor_cables, active, by = "cable_id"), n = Inf, width = Inf)
 
-  # These are the task board's reference cables; this is a membership check,
-  # not validation of which countries suffered a historical outage (MF-0013).
+  # Reference cables from the 2024 cuts; this is a membership check,
+  # not validation of which countries suffered an outage (see 09_validation_red_sea.R).
   reference <- tribble(
     ~reference, ~cable_id,
     "AAE-1", "asia-africa-europe-1-aae-1",
