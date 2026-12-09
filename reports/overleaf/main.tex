@@ -6,399 +6,223 @@
 \usepackage[utf8]{inputenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage[hidelinks]{hyperref}
-
+\usepackage[hidelinks,bookmarksnumbered,bookmarksdepth=2]{hyperref}
+% Keep the title out of the PDF outline so sections are top-level bookmarks
+\makeatletter\renewcommand*{\toclevel@title}{999}\makeatother
+\usepackage{xurl}
 \graphicspath{{figures/}}
+
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{fillbetween}
+\definecolor{heading}{HTML}{182B3A}
+\definecolor{subtitle}{HTML}{425563}
+\definecolor{steelblue}{HTML}{4682B4}
+\definecolor{barteal}{HTML}{33869B}
+\definecolor{betblue}{HTML}{1B6CA8}
+\definecolor{degorange}{HTML}{C4572B}
+\definecolor{grayline}{HTML}{6B7B86}
+
+% Slightly tighter space around tables
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 
 \begin{document}
 
 \title{Corridor Failure and Targeted Attack in the Global Submarine Cable Network: Evidence from the Red Sea, Taiwan and Tonga}
 \titlerunning{Corridor Failure and Targeted Attack in the Submarine Cable Network}
-\author{Sultan Aldeiro \and Su Myat Thwe \and John Kwon}
+\author{Sultan Aldeiro (35187749) \and Su Myat Thwe (95306684) \and John Kwon (92282235)}
 \authorrunning{S. Aldeiro et al.}
 \institute{COSC 421, University of British Columbia Okanagan, Kelowna, Canada}
 \maketitle
 
 % ------------------------------------------------------------------
 \begin{abstract}
-Almost all traffic between continents travels through submarine cables, and many countries rely on only a few of them.
-Earlier network studies remove the most central countries one at a time, or each country's largest cables.
-Real outages look different, since the 2024 Red Sea cuts, the 2006 Taiwan earthquake and the 2022 Tonga eruption each damaged several cables in one place.
-This study builds a country-level network from 608 in-service cables that reach 185 countries and territories, and tests two kinds of failure on it.
-In the first, the highest-betweenness countries are removed one at a time.
-In the second, every cable that crosses a corridor (the Red Sea, the waters near Taiwan, or the waters near Tonga) is removed.
-Removing 20 countries cut the giant component from 98.4\% to 41.1\% of all countries, while removing the 20 highest-degree countries or 20 random countries left 85\% and 87\%.
-Removing the 14 Red Sea cables deleted more cable links (1,290) than those 20 removals (1,169), yet 94.6\% of countries stayed connected, although seven countries lost every route.
-Removing the same number of random links isolated about five countries on average, and only 0.16 of them had four or more international cables, compared with four for the corridor.
-The Red Sea scenario matched three of the eight countries reported affected in 2024, and adding one new cable kept at most two more countries connected.
-Since giant component size alone hides this kind of damage, the study also reports which countries are cut off.
+The vast majority of traffic between continents is via submarine cable and a number of countries are reliant on just a few of the cables.
+Actual outages such as the 2024 Red Sea cuts, the 2006 Taiwan earthquake and the 2022 Tonga eruption cut multiple cables in one location, yet earlier network studies remove the most central countries one at a time or each country's largest cables.
+This study looks at those two types of failure on the same network.
+We build a country-level network from 608 in-service cables that reach 185 countries and territories, remove the highest-betweenness countries one at a time, remove every cable that crosses a corridor (Red Sea, Taiwan or Tonga) and compare both with random removal and the 2024 reports.
+Removing 20 central countries leaves 41.1\% of the countries in the giant component, while removing the highest-degree countries does little more damage than random failure.
+The 14 Red Sea cables delete more links than those 20 countries, yet leave 94.6\% connected while cutting off seven countries (none of them a hub, and four with four or more cables) against 0.16 such countries on average for random loss of that size.
+The Red Sea scenario matched three of the eight countries reported affected in 2024, and one new cable keeps at most two more countries connected.
+Looking only at the size of the giant component or at centrality masks this damage, so countries behind a common route need routes through other places.
 \keywords{Submarine cables \and Network robustness \and Betweenness centrality \and Corridor failure \and Giant component}
 \end{abstract}
 
-% ------------------------------------------------------------------
-\section{Introduction}
+% --------------------------------------------------------
+\section{Introduction} 
+\label{sec:intro}
 
-\subsection{Background}
+On 15 January 2022, the Hunga Tonga eruption cut the fiber optic cable linking Tonga to the rest of the world and took the whole country offline \cite{ap2022tonga}. As the tsunami hit the islands, families overseas had no idea whether their relatives were alive \cite{ap2022tonga}, and with some 40\% of Tonga's GDP coming from remittances, many households were unable to get that money when they needed it most \cite{rnz2022}. Tonga was offline for nearly 38 days until a repair ship came along and replaced the damaged cable section \cite{tome2022back}.
 
-An estimated 98 to 99\% of international data traffic travels through submarine cables \cite{franken2022,yeo2026}.
-Our data lists 608 in-service cables that land in 185 countries and territories.
-Of these, 330 land in two or more countries, and we call them international cables because only they can link countries.
-Some countries have little room for error, since 29 are served by only one international cable and another 27 by only two.
-For these 56 countries, a single damaged cable, or a pair of them, can remove most or all of their submarine connection to the rest of the world.
-This is not only a theoretical risk.
-Gibraltar has one cable and is cut off in our Red Sea scenario, and Tonga went offline in 2022 when an eruption damaged its international cable and a domestic cable \cite{tome2022}.
+Tonga is not an isolated incident. Submarine cables carry an estimated 98 to 99\% of the world's international data traffic \cite{franken2022,itu2026}, and in 2025 alone there were over 170 repairs required (about four a week) \cite{itu2026}.
+Many of these failures will sever multiple cables at the same time, as the cables from different countries often run in the same narrow corridor, which is known as a corridor failure. In the Red Sea, 15 cables pass through the Bab el-Mandeb Strait \cite{ap2025}. Three were cut on 24 February 2024, disrupting traffic for service providers from East Africa to Southeast Asia \cite{kentik2024}, and four cables were cut there in September 2025, with the impact being on at least 10 countries (India, Pakistan, UAE, etc.) \cite{ap2025}. While in 2006, an earthquake off southern Taiwan also took out several cables at the same time and disrupted phone and internet links across Asia \cite{aljazeera2006}.
 
-Cable failures are also rarely random and rarely happen one at a time.
-On 24 February 2024 the SEACOM and AAE-1 cables failed within minutes of each other in the Red Sea, and EIG, which had been down since an earlier cut, was also reported damaged \cite{kentik2024,belson2024}.
-The 2006 earthquake near Taiwan damaged several cables at once and disrupted telecommunications across Asia \cite{aljazeera2006,franken2022}.
-In all three cases one local event took out many cables, because cables from different countries often share the same narrow route.
-Thus, the question is not only which country fails, but also which place fails.
+For some countries, such an event would lead to total isolation from international connectivity. Satellite links cannot deliver the capacity of a cable, and a global study found 15 states and territories with no backup in the event their primary cable fails \cite{franken2022}. A country may have several cables yet still disconnect if they all run through the same strait, and may not even be aware of that vulnerability. Most network studies do not show this because they look at what happens when the most central countries fail \cite{zhang2022} or when each country loses its largest cables \cite{franken2022}, which shows the impact of losing a hub rather than a place. Indeed, the closest study, by Franken et al., also identifies the need for future work to consider geographical differences in cable-failure risk \cite{franken2022}. To our knowledge, no study has examined both failure types on the same country-level network, identified which countries are cut off by more than one failure type, or tested new cables against corridor failures.
 
-\subsection{Problem Statement and Gap}
-
-Network studies of the cable system usually rank countries or landing points by centrality and then remove them one at a time.
-This shows what happens when a hub fails, but it does not show what happens when a place fails.
-The two experiments are different, since removing a hub takes out a country together with all of its links, while removing a strait takes out many links between countries that keep running.
-We did not find an earlier study that compares the two failure types on the same country-level network.
-We also did not find one that asks which countries are hurt by more than one kind of failure, or one that tests new cables against several corridor failures.
-Franken et al.\ \cite{franken2022} come closest, and Section~\ref{sec:related} explains how this study differs from theirs.
-
-\subsection{Research Questions and Contributions}
+Under this context, the study intends to determine which countries are left with no route when failures are geographically determined, and how that compares with failures of the most central countries.
+We test four failure scenarios: targeted failure (removing the countries with the highest betweenness one at a time) and three corridor failures (removing all the cable that goes through the Red Sea, all the cable that goes through the waters near Taiwan, and all the cable that goes through the waters near Tonga at the same time).
+Specifically, we ask:
 
 \begin{enumerate}
-  \item Which countries have the highest degree and betweenness, and how does the average degree compare with a random network?
-  \item How much of the network stays connected under targeted failure and under corridor failure?
-  \item Which countries lose access in more than one scenario, or depend on one or two cables?
-  \item Does our Red Sea scenario match the countries affected by the 2024 cuts?
+  \item Which countries have the highest degree and betweenness, and how does the average degree compare to that of a random network?
+  \item How much of the network remains connected under targeted failure and under corridor failure?
+  \item Which countries lose access in more than one scenario, or are reliant on one or two cables?
+  \item Does our Red Sea scenario actually correspond to the countries that were affected by the 2024 cuts?
   \item Which new cable connection keeps the most vulnerable countries connected?
 \end{enumerate}
 
-Our contributions are four.
-First, we remove every cable through a real corridor and compare the result with one-at-a-time removal of central countries, on the same network and in the same units.
-Second, we count the countries that lose access in more than one scenario, instead of ranking countries by centrality alone.
-Third, we compare the Red Sea scenario with the countries reported affected in 2024.
-Fourth, we add candidate cables to the network and rerun the corridor scenarios to see which ones keep the most countries connected.
+Unlike earlier work, which studied the two failure types separately, here we run both on the same network (model each cable as its own edge) and then compare them at the same number of removed links and against random loss of the same size.
+By identifying countries that rely on a single shared route, the study aims to help them spot risk before the next event and help governments and cable operators decide where to place a new cable.
+Section~\ref{sec:related} covers related work, Section~\ref{sec:method} details the network and failure scenarios, Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} provides discussion, and Section~\ref{sec:conclusion} concludes.
 
 % ------------------------------------------------------------------
 \input{related-work}
-
 % ------------------------------------------------------------------
 \section{Methodology}
+\label{sec:method}
 
-\subsection{Data and Network}
+To fill the gap above we need a method that can compare the two failure types on a single network and that is what we describe here. This section details how we converted the cable data into a network, how we measured damage and how we ran the experiments that answer our five research questions.
 
-All cable data comes from the public API of the TeleGeography Submarine Cable Map \cite{telegeography}, which we downloaded on 2026-11-04.
-The snapshot listed 713 cables and 1,928 landing points.
-A cable that is not in service cannot fail, so we dropped the 105 planned cables, which left 608 cables and 1,792 landing points.
-The route lines needed for the corridors were downloaded eight days later, on 2026-11-12, so cable membership and route geometry come from two snapshots.
-All analysis is in R (igraph, sf and ggplot2), and the code and data are in our repository: \url{https://github.com/AldeiroSultan/COSC421-Project}.
+\subsection{Data and Preprocessing}
 
-Each node is a country or territory with at least one landing point, which gives 185 nodes.
-Territories such as Guam and Hong Kong stay separate nodes.
-An edge is a cable joining two countries.
-When a cable lands in three or more countries, every pair of those countries is joined, and a cable that lands in only one country adds no edge.
-Two cables between the same pair of countries stay as two edges, and every edge keeps its cable identifier, since a corridor removes cables and not country pairs.
-The network is undirected and unweighted, because a cable carries traffic both ways and we have no capacity data.
-It has 2,953 cable-level edges spread over 1,676 distinct country pairs.
-When we count the cables of a country, we count only international cables.
+All the cable data is from the public API of the TeleGeography Submarine Cable Map \cite{telegeography}. We went with it as it is the most complete public record of the cables, their landing points and their routes. The snapshot had 713 cables and 1,928 landing points. A cable that is not in service cannot fail so we have dropped the 105 that were planned. We are therefore left with 608 cables and 1,792 landing points. Of these, 330 land in two or more countries and are the so-called international cables (only they can link countries). We pulled the country from the per-cable files rather than the name of the location (e.g.\ ``Muanda, Congo, Dem.\ Rep.'' would be incorrectly split).
+The route lines for the corridors were also downloaded so cable membership and route geometry are from two snapshots. All the analysis is in R (using igraph, sf and ggplot2) and the code and data are available in our repository: \url{https://github.com/AldeiroSultan/COSC421-Project}.
+
+\subsection{Network Construction}
+
+Each node is a country or territory with at least one landing point (gives 185 nodes). We work at the country-level as our question is about which countries lose access and that is the level that the closest prior study worked at \cite{franken2022}. Territories such as Guam and Hong Kong are separate nodes. An edge is a cable that links two countries. A cable which terminates in three or more countries will create an edge between every pair of those countries. A cable which only terminates in one country creates no edge. Two cables between the same pair of countries are still two edges and each edge will have its cable ID as a corridor will remove cables rather than country pairs. The network is undirected and unweighted, as a cable will carry traffic in both directions and we have no capacity information. We have 2,953 cable-level edges across 1,676 distinct country pairs.
+When we count the cables of a country, we are only counting the international cables.
 
 \subsection{Metrics}
 
-Degree, betweenness, closeness, eigenvector centrality, PageRank and articulation points were computed on the simplified graph, where each pair of countries has a single edge.
-Betweenness was normalized, and closeness was computed inside the giant component.
-To measure robustness we used the giant component, which is the largest set of countries that can still reach each other, and we report it as a share of all 185 countries so that the scenarios can be compared.
-A country is called \emph{cut off} if it is still in the network but outside the giant component.
-Azerbaijan, Kazakhstan and Timor-Leste are already outside the giant component before anything fails, so they are left out of every cut-off count.
-To see how the real network compares with chance, we generated 100 Erd\H{o}s--R\'enyi graphs with the same number of nodes and edges as the simplified network (seed 421) and compared average degree, average path length and global clustering.
+We calculated degree, betweenness, closeness, eigenvector centrality, PageRank, and articulation points on the simplified graph (each country pair has a single edge). Degree counts the number of a country's direct neighbors, betweenness identifies the bridges on the shortest paths between countries, closeness is a measure of how close a country is to all the others, and eigenvector centrality and PageRank both give a reward to a country if it has links to other countries which are themselves well connected. To see if the importance measures picked the same countries we compared their top 10 lists. We normalized the betweenness and calculated the closeness within the giant component. To assess robustness we looked at the size of the giant component (the largest set of countries that can still reach each other) and reported that as a proportion of the 185 countries so that the various scenarios can be compared. A country is \emph{cut off} if it is still in the network but it is outside the giant component. Azerbaijan, Kazakhstan and Timor-Leste are already outside the giant component prior to any failure so we have left them out of all of the cut-off counts.
+To see how the actual network stacks up against chance we generated 100 Erd\H{o}s--R\'enyi graphs with the same number of nodes and edges (seed 421) and looked at the average degree, average path length and global clustering.
 
 \subsection{Targeted Failure}
 
-Targeted failure follows the usual method from earlier studies.
-The country with the highest betweenness is removed, betweenness is recalculated on the remaining network, and the process is repeated.
-Ties go to the higher degree, then the earlier name.
-The main run has 20 steps, and for the fair comparison below it was extended to 40.
-As baselines we also removed the highest-degree country at each step (recalculated in the same way) and random countries (100 runs).
+For targeted failure we use the standard method from the earlier studies \cite{holme2002}.
+We remove the country with the highest betweenness, recalculate the betweenness on the remainder of the network and repeat. If two countries are tied we remove the one with the higher degree first, then the one with the earlier name. The main run is 20 steps, brought up to 40 for the purposes of the fair comparison below. As baselines we also removed the highest-degree country at each step (the degree being recalculated in the same way) and removed random countries (100 runs).
 
 \subsection{Corridor Failure}
 
-Three corridors were drawn as longitude and latitude boxes around the events described in the introduction.
-The Red Sea box covers 41 to 45$^\circ$E and 11 to 16$^\circ$N, the Taiwan box covers 119 to 122.5$^\circ$E and 19 to 22.5$^\circ$N, and the Tonga box covers 177 to 173$^\circ$W and 23 to 19$^\circ$S.
-A cable belongs to a corridor if its route touches the box.
-The boxes are scenarios and not the exact footprints of the events.
-For each corridor, every edge whose cable is inside the box is deleted from the full multigraph, so two countries stay linked if some other cable still joins them.
-We also ran all three together. The boxes contain 14, 11 and 3 cables (28 in total).
+We drew three corridors as longitude and latitude boxes around the events described in the introduction. The Red Sea box is 41--45 degrees E by 11--16 degrees N; the Taiwan box is 119--122.5 degrees E by 19--22.5 degrees N; the Tonga box is 177--173 degrees W by 23--19 degrees S. A cable is said to belong to a corridor if its route crosses the box. The boxes are scenarios, not the actual footprints of the events. For each corridor, every edge whose cable is inside the box is removed from the full multigraph so that two countries are only connected if some other cable still links them. We also ran all three together. The boxes contain 14, 11 and 3 cables respectively (28 in total).
 
 \subsection{Comparing Scenarios}
 
-Targeted and corridor failure delete different things, so they were compared on one scale, which is the number of cable-level edges removed.
-For each corridor we looked for the targeted step whose cumulative edge count is closest.
-This match alone could be misleading, because deleting 44\% of all links would hurt any network.
-So we ran two random checks of 200 runs each (seed 421), deleting the same number of random edges, or the same number of random international cables, because a cable that lands in many countries becomes many edges.
-We recorded the giant component and the number of countries cut off, in particular those with four or more cables.
+Targeted and corridor failure remove different things so they were compared on the same scale (number of cable-level edges deleted). For each corridor, we were looking for the targeted step whose total edge count was as close as possible. This match alone could be very misleading, as the Red Sea corridor alone deletes 44\% of all the links, which would clearly damage any network. We did two separate random checks of 200 runs each (seed 421) where we deleted the same number of random edges or the same number of random international cables (since a cable that runs through a number of countries will be many edges). We recorded the size of the giant component and the number of countries cut off (in particular those with four or more cables). 
 
-For exposure, each corridor is one scenario, and the first 10 targeted steps together are one scenario. The combined run is left out so that no country is counted twice.
+For exposure, each corridor is one scenario, and the first 10 targeted steps together constitute one scenario. The combined run is excluded so that no country is counted twice.
 
 \subsection{Validation and Protection}
 
-For validation, we made a list by hand of the countries reported affected by the 2024 cuts (\texttt{data/manual/red\_sea\_2024\_reported.csv}).
-Each entry has a source (Kentik, NetBlocks).
-A match is a country on both lists, a miss is a reported country that the model did not cut off, and a false alarm is a country the model cut off that nobody reported.
-We also checked which reported countries lost at least one cable in the corridor, and we failed only the cables that were actually damaged in 2024.
+For validation, we manually put together a list of the countries reported as affected by the 2024 cuts (\href{https://github.com/AldeiroSultan/COSC421-Project/blob/main/data/manual/red_sea_2024_reported.csv}{\texttt{red\_sea\_2024\_reported.csv}} in our repository). Each entry has a source (Kentik or NetBlocks). A match is a country that is on both lists, a miss is a country that was reported but the model did not cut off and a false alarm is a country the model did cut off which nobody actually reported. We also looked at which of the reported countries had at least one cable lost in the corridor and only failed those cables which were in fact damaged in 2024 (SEACOM, AAE-1, EIG and TGN-Gulf).
 
-For protection, we took every country that is cut off in at least one scenario and proposed a new cable from it to its three nearest countries that it is not yet linked to.
-Distance is the shortest great-circle distance between landing points.
-Each candidate was added as one edge that we assume avoids every corridor and never fails, and the three corridors were rerun to count how many more countries stay in the giant component.
+For protection, we took every country that is cut off in at least one scenario and proposed a new cable from it to each of its three nearest countries (that it is not already connected to) and to the nearest of the ten highest-betweenness countries (that it is not already connected to). Distance is the shortest great-circle distance (the shortest distance between two points on the Earth's surface) between the two countries' landing points. Each candidate was added in turn as an edge that we assume avoids every corridor and never fails, and then the three corridors were rerun to see how many more countries were left in the giant component.
+
+\subsection{Changes from the Proposal}
+
+The study is in line with our proposal, just with two modifications. Firstly, the initial proposal was to use Cloudflare Radar and IODA as our validation sources, neither of which provides a ready-made list of affected countries. We therefore built the list from Kentik's analysis (which uses IODA data) and from the NetBlocks reports and used Cloudflare's report as a check. Secondly, we added in some analyses that the proposal did not list: the highest-degree and random baselines for targeted failure, the random edge and cable checks for the corridors and closeness, eigenvector centrality and PageRank so that we could compare the results across the various measures.
 
 % ------------------------------------------------------------------
-\section{Results}
-
-\subsection{Baseline Network (Research Question 1)}
-
-The network has 3 components, and the giant component holds 182 countries, which is 98.4\%.
-Table~\ref{tab:baseline} compares it with the random graphs.
-The average degree is the same by construction, but the real network clusters about six times as much and has a longer average path length, which means it is much more locally connected than a random network of the same size.
-An average degree of 18.1 also needs care.
-One cable that lands in many countries links every pair of them, so average degree overstates how many independent connections a country has.
-Many countries have fewer than five links while a few have more than 50, and Figure~\ref{fig:network} draws the network.
-
-The United States has both the highest betweenness (0.432) and the highest degree (72), followed by the United Kingdom (0.130) and France (0.098) on betweenness.
-
-\begin{table}[t]
-  \centering
-  \caption{Real network compared with 100 random networks of the same size (mean and standard deviation).}
-  \label{tab:baseline}
-  \begin{tabular}{lrr}
-    \toprule
-    Measure & Real network & Random networks \\
-    \midrule
-    Average degree & 18.12 & 18.12 (0) \\
-    Average path length & 2.63 & 2.05 (0.003) \\
-    Global clustering & 0.637 & 0.098 (0.003) \\
-    Maximum degree & 72 & 29.6 (1.7) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.58\textwidth]{network_layout.png}
-  \caption{The country network (giant component, force-directed layout). Blue countries have the highest betweenness and orange countries are cut off by a corridor.}
-  \label{fig:network}
-\end{figure}
-
-Different measures also pick different countries.
-Only four to six of the top ten under degree, closeness, eigenvector centrality and PageRank are also in the betweenness top ten, and the Spearman correlation with betweenness runs from 0.44 (eigenvector) to 0.76 (PageRank).
-The United States leads four of the five measures but is missing from the eigenvector top ten, which sits in the Europe, Red Sea and India cluster.
-Thus, the choice of measure matters, since betweenness finds bridges while eigenvector centrality finds well-connected neighbourhoods.
-
-\subsection{Targeted Failure (Research Question 2)}
-
-The first countries removed are the United States, Australia, the United Kingdom, Mexico and Brazil.
-After eight removals the giant component only falls from 98.4\% to 93.5\%, but when the Netherlands is removed at step 9 it drops to 70.8\%.
-After 20 removals, 41.1\% of countries are left in the giant component (76 countries) and the network has 12 components (Figure~\ref{fig:attack}).
-The baselines behave very differently.
-After 20 removals the giant component is 84.9\% for highest degree and 87.0\% for random failure, and after 40 it is 25.4\% for betweenness, 72.4\% for degree and 75.4\% for random failure.
-Thus, removing the biggest hubs does almost the same damage as random failure.
-Hubs link to each other, so a route usually remains, while bridge countries have no substitute.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.8\textwidth]{attack_curves.png}
-  \caption{Share of countries in the giant component under random, highest-degree and highest-betweenness removal, with degree and betweenness recalculated after each removal.}
-  \label{fig:attack}
-\end{figure}
-
-\subsection{Corridor Failure (Research Question 2)}
-
-The corridors do much less damage to the giant component (Table~\ref{tab:corridor}, Figure~\ref{fig:corridors}).
-The Red Sea corridor leaves 94.6\% of countries connected, but it isolates Bangladesh, Djibouti, Gibraltar, Mozambique, Seychelles, Tanzania and Yemen.
-The Tonga corridor isolates Tonga, and the Taiwan corridor isolates no country.
-When the three corridors fail together, Vietnam is also cut off, which does not happen in any single corridor.
-
-\begin{table}[t]
-  \centering
-  \caption{Corridor failure results. Share is the giant component as a share of all 185 countries.}
-  \label{tab:corridor}
-  \small
-  \begin{tabular}{lrrrrrr}
-    \toprule
-    Scenario & Cables & Edges removed & Giant & Share & Components & Cut off \\
-    \midrule
-    Red Sea & 14 & 1,290 & 175 & 94.6\% & 9 & 7 \\
-    Taiwan & 11 & 178 & 182 & 98.4\% & 3 & 0 \\
-    Tonga & 3 & 11 & 181 & 97.8\% & 4 & 1 \\
-    All three & 28 & 1,479 & 173 & 93.5\% & 11 & 9 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.92\textwidth]{corridors_map.png}
-  \caption{The three study corridors and the cables that cross them.}
-  \label{fig:corridors}
-\end{figure}
-
-\subsection{Targeted versus Corridor Failure (Research Question 2)}
-
-The 20-step targeted run deletes 1,169 edges, which is fewer than the Red Sea corridor (1,290) or the three corridors together (1,479), so a fair comparison needs more steps.
-Table~\ref{tab:compare} shows the matches.
-The Red Sea corridor lines up with step 21, when Spain is removed and 1,241 edges are gone, and the combined run lines up with step 23, when India is removed and 1,463 edges are gone.
-At those steps targeted removal leaves 40.5\% and 39.5\% of countries in the giant component, while the corridors leave 94.6\% and 93.5\%.
-These corridors remove 43.7\% and 50.1\% of all links, so for the same loss of links, targeted removal does far more damage to the giant component.
-
-\begin{table}[t]
-  \centering
-  \caption{Each corridor matched to the targeted step with the closest number of edges removed, and to random removal of the same number of edges (200 runs). Share is the giant component as a share of all countries.}
-  \label{tab:compare}
-  \footnotesize
-  \begin{tabular}{lrrrrrr}
-    \toprule
-    Scenario & \shortstack{Edges\\removed} & \shortstack{Share of\\links} & \shortstack{Targeted\\step} & \shortstack{Targeted\\share} & \shortstack{Corridor\\share} & \shortstack{Random\\share} \\
-    \midrule
-    Red Sea & 1,290 & 43.7\% & 21 & 40.5\% & 94.6\% & 95.4\% \\
-    Taiwan & 178 & 6.0\% & 1 & 97.8\% & 98.4\% & 98.3\% \\
-    Tonga & 11 & 0.4\% & 0 & 98.4\% & 97.8\% & 98.4\% \\
-    All three & 1,479 & 50.1\% & 23 & 39.5\% & 93.5\% & 94.2\% \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-However, the random runs complicate this result.
-Deleting 1,290 random edges leaves 95.4\% of countries connected on average, with a range of 91.4\% to 98.4\% over 200 runs, and the Red Sea corridor's 94.6\% falls inside this range.
-Thus, by giant component size alone, a corridor looks like a random loss of the same number of links.
-
-The difference shows up in which countries get cut off (Table~\ref{tab:null}).
-The Red Sea corridor isolates 7 countries, while the random edge runs isolate 5.4 on average and 13 at most, which is not far apart.
-However, four of the seven Red Sea countries (Djibouti, Tanzania, Mozambique and Yemen) have four or more cables, while in the random edge runs the average was only 0.16 such countries and no run had more than three.
-When all three corridors fail, 5 of the 9 isolated countries have four or more cables, compared with 0.29 at random.
-The Tonga corridor is the clearest case, since it deletes only 11 edges and still cuts off Tonga, which 11 random edges almost never do (0.03 countries on average).
-
-Matching on edges has one weakness, since a cable that lands in many countries becomes many edges.
-The 14 Red Sea cables are only 4.2\% of the 330 international cables, yet they hold 43.7\% of all links.
-Fourteen random cables remove about 130 edges and cut off 1.1 countries on average, and only 0.005 of them have four or more cables.
-Thus, the Red Sea cables are not a typical sample, since they are the long cables that join many countries.
-
-\begin{table}[t]
-  \centering
-  \caption{Countries cut off by each corridor and by random removal of the same number of edges or of cables (200 runs each, mean and maximum). ``4+'' counts cut-off countries with four or more international cables.}
-  \label{tab:null}
-  \footnotesize
-  \begin{tabular}{lrrrrrr}
-    \toprule
-    & \multicolumn{3}{c}{Countries cut off} & \multicolumn{3}{c}{Cut off with 4+ cables} \\
-    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-    Scenario & Corridor & \shortstack{Random\\edges} & \shortstack{Random\\cables} & Corridor & \shortstack{Random\\edges} & \shortstack{Random\\cables} \\
-    \midrule
-    Red Sea & 7 & 5.4 (13) & 1.1 (7) & 4 & 0.16 (3) & 0.005 (1) \\
-    Taiwan & 0 & 0.2 (2) & 0.95 (9) & 0 & 0 (0) & 0 (0) \\
-    Tonga & 1 & 0.03 (2) & 0.14 (3) & 0 & 0 (0) & 0 (0) \\
-    All three & 9 & 7.6 (17) & 2.3 (11) & 5 & 0.29 (3) & 0.005 (1) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Exposure across Scenarios (Research Question 3)}
-
-Out of the 185 countries, 122 are cut off in no scenario, 62 in exactly one scenario and only 1 in two.
-That country is Tonga, which is cut off in both the targeted run and the Tonga corridor.
-The first 10 targeted steps cut off 56 countries at some point, and seven countries are cut off only in the Red Sea corridor.
-Six countries are articulation points in the baseline network, which are Canada, the Democratic Republic of the Congo, Fiji, Russia, Sweden and the United Kingdom.
-Table~\ref{tab:cutoff} lists the countries that a corridor cuts off.
-None of them is a hub, since all have a betweenness below 0.011 and the Red Sea countries are below 0.006.
-
-\begin{table}[t]
-  \centering
-  \caption{Countries cut off by a corridor, with their number of international cables and baseline betweenness.}
-  \label{tab:cutoff}
-  \begin{tabular}{llrr}
-    \toprule
-    Country & Cut off in & Cables & Betweenness \\
-    \midrule
-    Gibraltar & Red Sea & 1 & 0.000 \\
-    Bangladesh & Red Sea & 2 & 0.000 \\
-    Tonga & Tonga & 2 & 0.000 \\
-    Seychelles & Red Sea & 3 & 0.001 \\
-    Mozambique & Red Sea & 4 & 0.000 \\
-    Yemen & Red Sea & 4 & 0.001 \\
-    Tanzania & Red Sea & 5 & 0.000 \\
-    Vietnam & All three only & 6 & 0.011 \\
-    Djibouti & Red Sea & 8 & 0.006 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Validation against the 2024 Red Sea Cuts (Research Question 4)}
-
-Our hand-made list has eight reported countries, which are Djibouti, Kenya, Mozambique, Saudi Arabia, Tanzania, Uganda, the United Arab Emirates and Vietnam.
-Three of them are also cut off in our Red Sea scenario (Djibouti, Mozambique and Tanzania), and the other five are misses.
-In addition, four of our seven cut-off countries were never reported, so they count as false alarms (Bangladesh, Gibraltar, Seychelles and Yemen).
-Every reported country except Uganda lost at least one cable in the corridor, but this is a weak test since 57 countries did.
-When only the cables damaged in 2024 fail, the model cuts off Gibraltar and nothing that was reported.
-
-This is a poor match, and part of the reason is how the two sides measure damage.
-Our corridor removes every cable that touches the box, while the 2024 event cut only a few, and the reports describe slowdowns and rerouting while the model only counts a total loss.
-Cloudflare also saw no loss of traffic in the East African countries named \cite{belson2024}.
-Because of this, we treat the validation as a sanity check and not as evidence that the model predicts outages.
-
-\subsection{Protection (Research Question 5)}
-
-We tried 218 candidate cables, and only 32 of them keep any country connected.
-None helps the Taiwan corridor, 27 help in the Red Sea corridor and 5 help in the Tonga corridor.
-The best eight keep two more countries in the giant component, and all eight are Red Sea candidates (Seychelles or Tanzania linked to Mayotte, R\'eunion or Malaysia, and Tanzania to Uganda).
-For Tonga, a link to Niue, Samoa, Wallis and Futuna or Malaysia keeps Tonga connected.
-
+\input{results}
 % ------------------------------------------------------------------
 \section{Discussion}
-
-\subsection{What the Results Say}
-
-Judged by the giant component alone, removing 20 hub countries wrecks the network while the Red Sea corridor barely affects it (41.1\% against 94.6\%), and this gap remains after matching on links.
-The attack curves add that the damage comes from bridge countries and not from big hubs.
-Against random loss, a corridor is no worse by giant component size, so its effect is on particular countries.
-Djibouti has 8 cables and Tanzania has 5, and every one of them runs through the Red Sea, so counting cables overstates redundancy, since the cables are not independent of each other.
-
-The countries a corridor cuts off are also not hubs, so a centrality ranking would never have flagged them.
-What decides their fate is whether another route exists, since the Taiwan corridor holds 11 cables and cuts off no country, while the Tonga corridor holds only 3 and cuts off Tonga.
-Corridors can also combine, as Vietnam shows.
-Only Tonga appears in more than one scenario, and our data cannot tell us whether exposure to different events is really separate or whether three corridors and a 10-step window are too few to overlap.
+\label{sec:discussion}
 
 
+\subsection{Interpretation of results}
 
-Countries behind a narrow corridor need routes that run through different places, since adding cables along the same route does little.
-The protection test points the same way, because only 32 of 218 candidates help at all, and a real project would also have to get the route right.
-Our results have limits.
-We model connectivity only, with submarine links only, so ``cut off'' means cut off from the cable network and not from the internet, and each country is one node.
-The corridors are rough boxes that remove every cable they touch, which is a worst case and a large part of why the validation overstates the 2024 damage.
-The 2024 list was made by hand, the protection test assumes a new cable never fails, cable membership and route geometry come from two snapshots (2026-11-04 and 2026-11-12), and we tested only three events.
+On question 1, an average degree of 18.12 looks healthy but is not good news on its own, as one cable links every pair of countries it lands in, so degree overstates the real backup.
+The US degree of 72 (about 30 at most in a random graph) shows how much the network leans on hubs.
 
+On question 2, if we just look at the giant component then removing the 20 central countries completely destroys the network whereas the Red Sea corridor barely affects it (41.1\% against 94.6\%), and that gap would still be there after matching on links (Table~\ref{tab:compare}).
+From the attack curves we can see the damage is coming from the bridge countries rather than the big hubs (Figure~\ref{fig:attack}).
+Hubs link to each other so a route will usually remain when one is removed, whereas a bridge country has no alternative.
+This is also the reason why betweenness is the preferred measure for the attack as it finds the bridges. Eigenvector centrality finds the well connected neighborhoods and ranks the countries accordingly (Table~\ref{tab:centrality}).
+Compared to random loss, a corridor is no worse in terms of giant component size, so its effect is really on particular countries (Table~\ref{tab:null}).
+For example, all 8 of Djibouti's cables run through the Red Sea, and four of Tanzania's five do, while the fifth only reaches the Seychelles, which the corridor also cuts off.
+Because of this counting the cables would in fact overstate the level of redundancy as the cables are not independent of each other.
 
+On question 3, the countries that the corridor cuts off are not hubs either, so they would never have appeared in any centrality ranking (Table~\ref{tab:cutoff}).
+What determines their fate is whether there is already another route.
+Our results bear this out: the Taiwan corridor has 11 cables and cuts off no country at all, whereas the Tonga corridor has just 3 and does cut off Tonga.
+Corridors can also merge, and Vietnam, which is cut off only when all three fail, is an example of that.
+It is also one of the five countries that were reported in 2024 that our Red Sea scenario alone missed. So a combined failure may be more significant for some countries than a failure in just one corridor.
+On question 4, the 2024 check is a very poor match (Table~\ref{tab:validation}) and part of the problem is in how the two sides define damage.
+Our corridor strips out every cable that touches the box, while the 2024 event only cut a few, and the reports speak of slowdowns and rerouting while the model just records a total loss.
+We treat the validation as a sanity check rather than as evidence that the model actually predicts outages.
 
-In future work we would weight edges by cable capacity, move to landing points, replace the boxes with hazard maps, add repair times and test more corridors, such as the Strait of Malacca.
+\subsection{Comparison with Earlier Work}
+
+Our targeted results are in line with the attack literature, just for betweenness.
+Albert et al.\ found that networks with a few highly connected nodes fail when those nodes are removed \cite{albert2000}. In our network the damage caused by removing the highest degree countries was roughly equivalent to that of random failure, while the damage caused by removing the highest betweenness countries was vastly greater.
+This is consistent with Holme et al.\ who found that recalculated betweenness attacks are amongst the most damaging \cite{holme2002}, and with Zhang et al.\ who found that removing the high betweenness nodes has a dramatic effect on the performance of the cable network \cite{zhang2022}.
+Our corridors also confirm what Xie and Wang found from the network structure (the Gulf of Aden channel which they rank as one of the most important is the one whose removal would have severed the most countries in our model \cite{xiewang2023}).
+Franken et al.\ showed that countries with few cables are the most exposed \cite{franken2022} and our results go further in that respect as Djibouti, Tanzania, Mozambique and Yemen each have four or more cables and are still cut off when those cables share a single corridor.
+This is the key contribution of our study: we are comparing the two types of failure on the same network at the same scale and we show that a ranking by centrality or by cable count will miss the countries that are reliant on a single shared route.
+
+\subsection{Implications, Limitations and Future Research}
+
+One of the implications is that countries situated behind a narrow corridor will need routes which go through a variety of different places.
+Adding more cables along the same route is of very little benefit as a new cable on that route would fail in exactly the same way as the old ones.
+On question 5, the protection test points in the same direction: only 32 of the 218 we tried had any effect at all and a real project would have had to get the route correct too.
+The links that do help all avoid the failed corridor (Section~\ref{sec:protection}): for the Red Sea they run south and east from Tanzania and the Seychelles to Mayotte, Mauritius, R\'eunion or Malaysia, and for Tonga they run to nearby Pacific islands such as Niue and Samoa.
+No candidate helps in the Taiwan corridor because it cuts off no country (Table~\ref{tab:corridor} in Appendix~\ref{sec:appendix}), so new cables matter most where a corridor already isolates someone.
+
+We model connectivity only (and only via submarine cable), so ``cut off'' means cut off from the cable network and not from the internet.
+For instance a country we mark as cut off could still be reachable via terrestrial cables from a neighboring country which our network does not include.
+The corridors are rough boxes which will strip every cable that they come into contact with, so we treat them as the worst case scenario.
+Finally we only looked at three events, and cable membership and route geometry are from two snapshots so nothing that occurred after we downloaded the data is in there.
+
+\subsection{Challenges and What We Would Do Differently}
+
+Firstly the landing point names do not split neatly into countries, so we have simply taken the country from the per-cable files.
+Secondly, the cables that cross the dateline near Tonga were read as crossing most of the world so we split the routes at the dateline and then tested which of the cables touched each box.
+Thirdly the validation sources we put forward do not publish a list of affected countries so we constructed our own by hand from the published reports.
+Last of all our first comparison was a country removal against a corridor removal (different units) so we matched them on number of links removed and added in a number of random checks of the same size.
+
+If we did this project again, we would change three things.
+First, we would design the validation before the model, using traffic data such as Cloudflare Radar or IODA over time instead of a hand-made list of countries, and we would model reduced capacity rather than only total loss, since that mismatch is the main reason our 2024 check matched only three of eight countries.
+Second, we would test how sensitive the results are to the corridor boxes, by growing and shrinking each box and checking whether the same countries are cut off, because our boxes were drawn by hand around each event.
+Third, we would add land cables and cable capacity as Franken et al.\ do \cite{franken2022}, since land links decide whether a country we mark as cut off really loses access.
+
+In future work, we would go to the landing points, replace the boxes with hazard maps and add in the repair times.
+We could also look at other corridors, the Strait of Malacca for instance which Xie and Wang would place among the most important straits \cite{xiewang2023}.
 
 % ------------------------------------------------------------------
 \section{Conclusion}
+\label{sec:conclusion}
 
-This study asked what happens to countries' access to the global network when failures follow geography instead of removing one country at a time.
-On a network of 608 cables and 185 countries and territories, removing 20 central countries leaves 41.1\% of countries in the giant component, while removing every Red Sea cable leaves 94.6\% but cuts off seven countries that depend on those routes.
-Random removal of the same number of links leaves a similar giant component, but it isolates only 0.16 countries with four or more cables on average, compared with four for the corridor.
-The Red Sea scenario matched three of the eight countries reported affected in 2024, so we read it as a worst-case test and not as a forecast, and one new cable helps at most two countries.
-The model covers connectivity only and uses boxes for corridors, so the next steps are to weight cables by capacity and to test more corridors.
+In conclusion the study looked at what happens to a country's access to the network when failures follow geography rather than when you simply remove the central countries one at a time.
+On our network of 608 cables and 185 countries/territories, removing 20 of the central countries leaves only 41.1\% of the countries in the giant component.
+In contrast, removing all the Red Sea cables leaves 94.6\%, which looks good for the network as a whole, but it still cuts off seven countries that rely on those cables and for those countries that is a bad thing.
+When we removed the same number of random links the giant component was pretty much the same, but only 0.16 countries with 4 or more cables were isolated on average (compared with 4 for the corridor) so we would consider the Red Sea result a lot worse than chance and not simply bad luck.
+Exposure rarely overlaps, as only Tonga is cut off in more than one scenario, while 56 countries are reliant on just one or two international cables.
+The Red Sea scenario only matched three of the eight countries reported to be affected in 2024, so it is a very poor match and we are treating it as a worst case scenario rather than as a forecast.
+One new cable will help at most two countries and we think that is still too small to fix the problem on its own.
+Overall the network looks pretty solid if you just look at the size of the giant component, though that completely masks the real risk for the smaller countries who are on shared routes and that is in our view the key point from this study.
 
+{\small
 \subsubsection*{Author contributions.}
-% CHECK with all three authors before submitting. This follows the Git history, which only shows work that was committed.
-S.A. set up the repository and analysis pipeline, and wrote the targeted failure, corridor selection, corridor failure, exposure, map and extra comparison analyses.
-S.M.T. downloaded and cleaned the data, built the network and baseline metrics, and wrote the Red Sea validation, the protection test and the comparison figures.
-J.K. verified the references and converted the report to the Springer format.
+Sultan Aldeiro set up the repository and analysis pipeline, and wrote the targeted failure, corridor selection, corridor failure, exposure, map and extra comparison analyses.
+Su Myat Thwe downloaded and cleaned the data, built the country network, computed the baseline metrics and the random network comparison, compiled the list of countries affected in 2024 and wrote the Red Sea validation, the protection test and the comparison figures, and finalized the report.
+John Kwon verified the references and converted the report to the Springer format.
 All authors wrote the report.
 
 \subsubsection*{Use of AI tools.}
-We used an AI assistant to suggest additional sources, to build the report outline, to fix our drafts, to cross-check our findings against those of earlier studies, and to reformat outputs into tables.
-We also used it to test the code and mostly to debug errors.
-The authors checked the sources, ran the analysis and are responsible for all results and text.
+We used Anthropic's Claude (Sonnet 5.5, Opus 5.5) as an assistant.
+It suggested additional sources, helped build the outline, reworded and fixed our drafts, cross-checked our findings against those of earlier studies, reformatted outputs into tables, and helped write, test and debug parts of the R code.
+We checked every source, ran all of the code, reviewed all of the results, and we are responsible for the content of this report.
+\par}
 
 % ------------------------------------------------------------------
+\pdfbookmark[1]{References}{references}
 \bibliographystyle{splncs04}
 \bibliography{references}
+
+\input{appendix}
 
 \end{document}

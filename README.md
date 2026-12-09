@@ -1,52 +1,66 @@
-# Submarine Cable Resilience (COSC 421 Project)
+# Corridor Failure and Targeted Attack in the Global Submarine Cable Network: Evidence from the Red Sea, Taiwan and Tonga
 
-Team: Su Myat Thwe, John Kwon, Sultan Aldeiro
+COSC 421 (Network Science) final project, University of British Columbia Okanagan.
 
-We measure how different kinds of real world events affect countries' access to the global internet by comparing:
+Team: Sultan Aldeiro, Su Myat Thwe, John Kwon
 
-1. Targeted failure: remove the most central countries one at a time (recalculating betweenness after each removal).
-2. Corridor failure: remove every cable that passes through one area (Red Sea, near Taiwan, near Tonga).
+## About
 
-We also look for countries that lose access in more than one scenario, validate the Red Sea scenario against the 2024 cuts, and test which new cable connections keep the most countries connected.
+We build a country-level network from 608 in-service submarine cables (185 countries and territories) and compare two kinds of failure on it:
+
+- **Targeted failure:** remove the highest-betweenness country, recalculate, and repeat.
+- **Corridor failure:** remove every cable that crosses one area (Red Sea, near Taiwan, near Tonga).
+
+## Research questions
+
+1. Which countries have the highest degree and betweenness, and how does the average degree compare to that of a random network?
+2. How much of the network remains connected under targeted failure and under corridor failure?
+3. Which countries lose access in more than one scenario, or rely on one or two cables?
+4. Does our Red Sea scenario correspond to the countries affected by the 2024 cuts?
+5. Which new cable connection keeps the most vulnerable countries connected?
+
+## Main findings
+
+- Removing 20 high-betweenness countries leaves 41.1% of countries in the giant component. Removing the highest-degree countries leaves 84.9%, and random removal 87.0%.
+- The Red Sea corridor leaves 94.6% connected but cuts off seven countries, four of which have four or more cables. Random loss of the same number of links cuts off 0.16 such countries on average.
+- The Red Sea scenario matched three of the eight countries reported affected in 2024.
+- The best single new cable keeps two more countries connected.
 
 ## Folder layout
 
 ```
-C421_Project/
-  README.md
-  .gitignore
-  C421_Project.Rproj
-  R/                 analysis scripts, run in numbered order
-  data/raw/          downloaded files (not committed)
-  data/processed/    cleaned tables and saved graph objects
-  results/           output tables (csv)
-  figures/           plots for the report
-  docs/              team plan and data notes
-  reports/           milestone and final report (added in week 2)
+R/                    analysis scripts, run in numbered order
+data/manual/          hand-made list of countries reported affected in 2024
+data/processed/       cleaned tables
+data/raw/             downloaded files (not committed)
+results/              output tables (csv)
+figures/              plots
+reports/overleaf/     final report (LaTeX, Springer LNCS)
+reports/              mid-project report
+presentation/         presentation slides
+docs/data_notes.md    data source and cleaning decisions
 ```
 
 ## How to run
 
-1. Open `C421_Project.Rproj` in RStudio.
-2. Run everything in one go: `source("R/run_all.R")`. It runs every numbered script in `R/` in order, prints how long each took, and stops at the first error.
+Requires R. `R/00_setup.R` installs any missing packages (including `igraph`, `sf`, `ggplot2` and `dplyr`).
 
-To skip a script, for example the download when `data/raw/` is already filled:
+1. Open `C421_Project.Rproj` in RStudio.
+2. Run `source("R/run_all.R")`.
+
+The first script downloads a fresh copy of the TeleGeography data, which may differ from our snapshot. To keep our cleaned snapshot in `data/processed/`, skip the download and cleaning steps:
 
 ```r
-skip_scripts <- "01_download_data.R"
+skip_scripts <- c("01_download_data.R", "02_clean_data.R")
 source("R/run_all.R")
 ```
 
-You can also run the scripts one at a time in numbered order (`00_setup.R` installs and loads the packages). Each script reads the output of the one before it, so a script should never need a file that a later script creates.
+The corridor script also needs the cable route file `data/raw/cable_geo.json`, which is not committed. See `docs/data_notes.md`.
 
-## Git workflow
+## Report
 
-- `main` always holds working code. Do not commit straight to it.
-- Every task has an ID in `docs/task_board.md`. Make a branch off `staging` named by that ID and open a pull request into `staging`. Full rules are in `docs/git_conventions.md`.
-- Have one teammate look the pull request over before merging.
-- Pull before you start working: `git pull origin staging`.
-- Raw data is not committed. Anyone can rebuild it by running `01_download_data.R`.
+To build the PDF, upload the contents of `reports/overleaf/` to Overleaf and compile `main.tex`.
 
-## Who owns what
+## Data
 
-See `docs/task_board.md` for every task, its owner and week, and `docs/team_plan.md` for the two week schedule.
+Cable and landing point data are from the [TeleGeography Submarine Cable Map](https://www.submarinecablemap.com), downloaded in November 2026.

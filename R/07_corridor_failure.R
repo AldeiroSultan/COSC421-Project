@@ -23,7 +23,7 @@ run_corridor_failure <- function() {
   targeted <- read_csv(inputs[3], show_col_types = FALSE) |> arrange(step)
   if (!all(c("corridor", "cable_id") %in% names(corridors)) ||
       !all(c("step", "removed", "nodes_left", "giant", "giant_share", "n_components") %in% names(targeted))) {
-    stop("Input columns do not match the task board.", call. = FALSE)
+    stop("Input columns do not match the expected format.", call. = FALSE)
   }
   if (vcount(g) == 0 || is_directed(g) || anyNA(V(g)$name) || anyDuplicated(V(g)$name) ||
       is.null(E(g)$cable_id) || anyNA(E(g)$cable_id)) stop("Expected a nonempty undirected country graph with names and cable IDs.", call. = FALSE)
