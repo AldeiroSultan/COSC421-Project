@@ -11,7 +11,7 @@ analyse_vulnerability <- function(g, targeted, corridor) {
   }
   if (!all(c("step", "country") %in% names(targeted)) ||
       !all(c("corridor", "country") %in% names(corridor))) {
-    stop("Cutoff input columns do not match the task board.", call. = FALSE)
+    stop("Cutoff input columns do not match the expected format.", call. = FALSE)
   }
   if (anyNA(targeted) || anyNA(corridor) ||
       any(!c(targeted$country, corridor$country) %in% V(g)$name) ||

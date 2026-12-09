@@ -1,0 +1,348 @@
+\appendix
+\section{Additional Figures and Tables}
+\label{sec:appendix}
+% Let several figures and tables share a page in the appendix.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.02}
+\renewcommand{\floatpagefraction}{0.9}
+\setcounter{topnumber}{6}
+\setcounter{bottomnumber}{6}
+\setcounter{totalnumber}{10}
+
+\begin{figure}[!htbp]
+  \centering
+\noindent{\large\bfseries\color{heading} Degree distribution of the country network}\par\smallskip
+{\small\color{subtitle} Dashed line: average degree (18.1), the same as a random network of this size}\par\medskip
+
+\begin{tikzpicture}
+\begin{axis}[width=.9\linewidth,height=.38\linewidth,xmin=-4,xmax=75,ymin=0,ymax=24,
+ xtick={0,20,40,60},ytick={0,5,10,15,20},xlabel={Degree (number of countries directly linked by cable)},ylabel={Number of countries}]
+\addplot[ybar interval,fill=steelblue,draw=white] coordinates {(0,23) (2,21) (4,15) (6,7) (8,8) (10,7) (12,11) (14,6) (16,22) (18,6) (20,11) (22,4) (24,5) (26,1) (28,0) (30,1) (32,3) (34,2) (36,9) (38,2) (40,0) (42,2) (44,2) (46,3) (48,2) (50,2) (52,2) (54,2) (56,3) (58,1) (60,0) (62,0) (64,0) (66,1) (68,0) (70,1) (72,0)};
+\addplot[black,dashed,thick] coordinates {(18.1,0) (18.1,24)};
+\end{axis}
+\end{tikzpicture}
+  \caption{Degree distribution of the country network (bins of width 2).}
+  \label{fig:degree}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{network_layout.png}
+  \caption{The country network (giant component, force-directed layout). Blue countries have the highest betweenness and orange countries are cut off by a corridor.}
+  \label{fig:network}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+\noindent{\large\bfseries\color{heading} Random failure barely hurts, targeted failure does}\par\smallskip
+{\small\color{subtitle} Degree and betweenness are recalculated after every removal.\\ Random shows the mean and one standard deviation of 100 runs.}\par\medskip
+
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=.36\linewidth,scale only axis=false,
+ xmin=-2,xmax=42,ymin=-5,ymax=105,xtick={0,10,20,30,40},ytick={0,25,50,75,100},
+ yticklabel={\pgfmathprintnumber{\tick}\%},xlabel={Countries removed},ylabel={Giant component, share of all countries},
+ legend style={at={(.5,-.23)},anchor=north,legend columns=3,draw=none},clip=false]
+% Data: results/attack_curves.csv. Band is the mean plus or minus one standard deviation of the 100 random runs.
+\addplot[name path=upper,draw=none,forget plot] coordinates {(0,98.38) (1,97.94) (2,97.45) (3,96.97) (4,96.43) (5,95.90) (6,95.34) (7,94.80) (8,94.26) (9,93.70) (10,93.17) (11,92.63) (12,92.09) (13,91.53) (14,90.98) (15,90.44) (16,89.95) (17,89.44) (18,88.88) (19,88.33) (20,87.78) (21,87.24) (22,86.69) (23,86.14) (24,85.80) (25,85.21) (26,84.69) (27,84.13) (28,83.57) (29,83.01) (30,82.44) (31,81.86) (32,81.31) (33,80.77) (34,80.28) (35,79.67) (36,79.08) (37,78.53) (38,78.05) (39,77.52) (40,76.98)};
+\addplot[name path=lower,draw=none,forget plot] coordinates {(0,98.38) (1,97.70) (2,97.01) (3,96.41) (4,95.85) (5,95.20) (6,94.62) (7,94.06) (8,93.46) (9,92.88) (10,92.29) (11,91.74) (12,91.14) (13,90.54) (14,89.87) (15,89.30) (16,88.60) (17,88.01) (18,87.40) (19,86.83) (20,86.20) (21,85.66) (22,85.10) (23,84.54) (24,83.66) (25,83.07) (26,82.30) (27,81.71) (28,81.13) (29,80.56) (30,80.00) (31,79.46) (32,78.95) (33,78.32) (34,77.56) (35,77.04) (36,76.47) (37,75.94) (38,75.09) (39,74.44) (40,73.89)};
+\addplot[grayline!22,forget plot] fill between[of=upper and lower];
+\addplot[betblue,very thick] coordinates {(0,98.38) (1,97.84) (2,97.30) (3,96.22) (4,95.68) (5,95.14) (6,94.59) (7,94.05) (8,93.51) (9,70.81) (10,62.70) (11,62.16) (12,61.62) (13,49.73) (14,48.11) (15,45.95) (16,44.32) (17,43.78) (18,42.16) (19,41.62) (20,41.08) (21,40.54) (22,40.00) (23,39.46) (24,38.92) (25,38.38) (26,37.84) (27,37.30) (28,36.76) (29,36.22) (30,35.68) (31,35.14) (32,34.59) (33,34.05) (34,27.57) (35,27.57) (36,27.57) (37,27.57) (38,27.57) (39,25.95) (40,25.41)};\addlegendentry{Highest betweenness}
+\addplot[degorange,very thick] coordinates {(0,98.38) (1,97.84) (2,97.30) (3,96.76) (4,96.22) (5,95.68) (6,95.14) (7,94.59) (8,94.05) (9,93.51) (10,92.97) (11,91.35) (12,90.81) (13,90.27) (14,89.73) (15,87.57) (16,87.03) (17,86.49) (18,85.95) (19,85.41) (20,84.86) (21,84.32) (22,83.78) (23,83.24) (24,82.70) (25,82.16) (26,81.62) (27,81.08) (28,80.54) (29,80.00) (30,78.92) (31,78.38) (32,77.84) (33,77.30) (34,76.76) (35,75.14) (36,74.59) (37,74.05) (38,73.51) (39,72.97) (40,72.43)};\addlegendentry{Highest degree}
+\addplot[grayline,very thick] coordinates {(0,98.38) (1,97.82) (2,97.23) (3,96.69) (4,96.14) (5,95.55) (6,94.98) (7,94.43) (8,93.86) (9,93.29) (10,92.73) (11,92.18) (12,91.62) (13,91.04) (14,90.42) (15,89.87) (16,89.28) (17,88.72) (18,88.14) (19,87.58) (20,86.99) (21,86.45) (22,85.89) (23,85.34) (24,84.73) (25,84.14) (26,83.49) (27,82.92) (28,82.35) (29,81.78) (30,81.22) (31,80.66) (32,80.13) (33,79.55) (34,78.92) (35,78.36) (36,77.78) (37,77.23) (38,76.57) (39,75.98) (40,75.43)};\addlegendentry{Random}
+\end{axis}
+\end{tikzpicture}
+\vspace{0.3cm}
+\par\smallskip{\scriptsize\color{subtitle} Source: TeleGeography Submarine Cable Map (snapshot 4 Nov 2026); project simulations.}
+  \caption{Share of countries in the giant component under random, highest-degree and highest-betweenness removal, with degree and betweenness recalculated after each removal.}
+  \label{fig:attack}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \definecolor{corroute}{HTML}{2378A0}
+  \definecolor{corbox}{HTML}{B25C00}
+  \definecolor{corfill}{HTML}{EFAD32}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily]
+    \begin{axis}[name=p0, 
+      width=7.2cm, height=8cm, scale only axis=false,
+      xmin=39, xmax=47, ymin=9, ymax=18, axis equal image,
+      axis lines=box, axis line style={draw=none}, tick style={draw=none},
+      grid=major, grid style={gray!18, line width=0.4pt},
+      xtick={39,40,41,42,43,44,45,46,47}, xticklabels={39$^\circ$E,40$^\circ$E,41$^\circ$E,42$^\circ$E,43$^\circ$E,44$^\circ$E,45$^\circ$E,46$^\circ$E,47$^\circ$E},
+      ytick={10,12,14,16,18}, yticklabels={10$^\circ$N,12$^\circ$N,14$^\circ$N,16$^\circ$N,18$^\circ$N},
+      tick label style={font=\sffamily\tiny, text=gray!80!black},
+      xlabel={Longitude}, ylabel={Latitude}, label style={font=\sffamily\scriptsize},
+      title={\textsf{red\_sea \textbar{} 14 cables}\\[-1pt]{\scriptsize Box: corridor \textbar{} Blue: cable routes}},
+      title style={align=left, anchor=south west, at={(0,1)}, font=\sffamily\small},
+      clip=true,
+    ]
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(45.450,11.184) (45.180,10.705) (45.011,10.435)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(52.650,12.945) (48.600,11.956) (45.450,11.184) (44.550,11.240)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(38.252,20.360) (37.463,22.053)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(43.148,11.595) (43.650,11.956) (45.034,12.801)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(45.034,12.801) (45.450,11.846)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(37.575,22.053) (38.363,20.375) (39.713,18.252) (40.725,16.534) (41.906,14.801) (42.413,13.929) (42.947,13.054) (43.186,12.835) (43.270,12.615) (43.566,12.396) (44.550,11.791) (45.450,11.846) (48.600,12.615) (55.350,14.584)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(43.148,11.595) (43.650,11.736) (44.550,11.791)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(49.188,11.276) (48.825,11.736) (48.600,12.066)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(44.550,11.350) (45.450,11.295) (48.600,12.066) (52.650,13.054)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(44.550,11.350) (43.650,11.510) (43.148,11.595)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(37.220,19.616) (37.800,19.529) (39.150,18.252) (40.163,16.534) (41.625,14.801) (42.131,13.929) (42.806,13.054) (43.130,12.835) (43.214,12.615) (43.453,12.396) (44.550,11.460) (45.450,11.405) (48.600,12.176) (52.650,13.164)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(43.162,11.574) (43.650,11.565) (44.550,11.460)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(38.250,22.053) (39.038,20.375) (40.388,18.252) (41.400,16.534) (42.300,14.801) (42.806,13.929) (43.144,13.054) (43.284,12.835) (43.369,12.615) (43.763,12.396) (44.550,12.066) (45.450,12.286) (48.600,13.054) (55.350,15.453)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(44.550,12.066) (43.650,11.818) (43.162,11.574)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(42.955,14.798) (42.750,14.692) (42.131,14.801)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(52.650,15.236) (48.600,13.492) (45.450,12.725) (44.550,12.231) (43.678,12.396) (43.327,12.615) (43.242,12.835) (43.059,13.054) (42.638,13.929) (42.131,14.801) (41.063,16.534) (40.050,18.252) (38.700,20.375) (37.913,22.053)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(39.183,21.482) (38.700,20.375) (37.589,19.813) (37.220,19.616)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(37.800,22.053) (38.588,20.375) (39.938,18.252) (40.950,16.534) (42.075,14.801) (42.581,13.929) (43.031,13.054) (43.228,12.835) (43.313,12.615) (43.650,12.396) (44.550,11.901) (45.450,11.956) (48.600,12.725) (55.350,14.801)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(38.138,22.053) (38.925,20.375) (40.275,18.252) (41.288,16.534) (42.244,14.801) (42.750,13.929) (43.116,13.054) (43.270,12.835) (43.355,12.615) (43.734,12.396) (44.550,12.011) (45.450,12.176) (48.600,12.945) (55.350,15.236)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(37.688,22.053) (38.475,20.375) (39.825,18.252) (40.838,16.534) (41.963,14.801) (42.469,13.929) (42.975,13.054) (43.200,12.835) (43.284,12.615) (43.594,12.396) (44.550,12.176) (45.450,12.615) (48.600,13.383) (55.350,16.102)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(45.450,11.625) (45.338,11.074) (45.011,10.435)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(44.550,11.681) (43.242,12.615) (43.158,12.835) (42.863,13.054) (42.244,13.929) (41.738,14.801) (40.388,16.534) (39.375,18.252) (38.025,20.375) (37.238,22.053)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(55.350,14.148) (48.600,12.396) (45.450,11.625) (44.550,11.681)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(55.382,15.032) (48.632,12.849) (45.482,12.080) (44.582,11.970) (43.739,12.410) (43.373,12.629) (43.289,12.849) (43.120,13.068) (42.726,13.943) (42.220,14.815) (41.207,16.548) (40.195,18.265) (38.845,20.388) (38.057,22.066)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(43.180,11.609) (43.682,11.805) (44.582,11.970)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(39.183,21.482) (39.263,20.375) (40.613,18.252) (41.625,16.534) (42.413,14.801) (42.919,13.929) (43.200,13.054) (43.313,12.835) (43.397,12.615) (43.819,12.396) (44.550,12.121) (45.450,12.396) (48.600,13.164) (55.350,15.670)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(38.363,22.053) (39.150,20.375) (40.500,18.252) (41.513,16.534) (42.356,14.801) (42.863,13.929) (43.172,13.054) (43.298,12.835) (43.383,12.615) (43.538,12.396) (44.550,11.736) (45.450,11.736) (48.600,12.506) (55.350,14.366)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(43.162,11.574) (43.650,11.708) (44.550,11.736)};
+      \draw[corbox, line width=1.1pt, fill=corfill, fill opacity=0.18] (axis cs:41,11) rectangle (axis cs:45,16);
+    \end{axis}
+    \begin{axis}[name=p1, at={(p0.south east)}, anchor=south west, xshift=1.1cm,
+      width=7.2cm, height=8cm, scale only axis=false,
+      xmin=117, xmax=124.5, ymin=17, ymax=24.5, axis equal image,
+      axis lines=box, axis line style={draw=none}, tick style={draw=none},
+      grid=major, grid style={gray!18, line width=0.4pt},
+      xtick={117,118,119,120,121,122,123,124}, xticklabels={117$^\circ$E,118$^\circ$E,119$^\circ$E,120$^\circ$E,121$^\circ$E,122$^\circ$E,123$^\circ$E,124$^\circ$E},
+      ytick={17,18,19,20,21,22,23,24}, yticklabels={17$^\circ$N,18$^\circ$N,19$^\circ$N,20$^\circ$N,21$^\circ$N,22$^\circ$N,23$^\circ$N,24$^\circ$N},
+      tick label style={font=\sffamily\tiny, text=gray!80!black},
+      xlabel={Longitude}, ylabel={Latitude}, label style={font=\sffamily\scriptsize},
+      title={\textsf{taiwan \textbar{} 11 cables}\\[-1pt]{\scriptsize Box: corridor \textbar{} Blue: cable routes}},
+      title style={align=left, anchor=south west, at={(0,1)}, font=\sffamily\small},
+      clip=true,
+    ]
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(128.700,25.945) (127.350,25.336) (126.000,25.132) (125.100,25.132) (123.750,25.438) (122.850,25.641) (121.950,25.539) (121.463,25.169) (121.950,25.234) (122.287,24.929) (122.625,24.007) (122.175,22.456) (121.028,21.758) (120.128,21.758) (118.800,22.196) (118.350,22.404) (117.281,22.872) (116.678,23.342) (116.775,22.456) (116.550,20.783) (115.650,18.238) (114.750,14.788) (114.300,13.040)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(113.949,22.271) (114.244,21.844) (115.200,21.321) (116.550,21.111) (118.800,21.426) (121.028,21.248) (122.850,21.426) (123.750,22.053) (124.650,24.123) (124.819,25.552) (124.987,26.159) (124.650,30.514)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.750,14.801) (117.000,13.929)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(131.400,16.534) (126.000,18.252) (122.400,18.892) (121.096,19.019) (120.421,18.593) (120.150,16.965) (120.390,16.583) (119.925,16.965) (117.000,18.252) (115.312,19.529) (114.525,20.375) (113.794,21.635)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.300,14.801) (117.000,13.711)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(117.000,19.317) (117.225,19.953) (117.225,20.796) (117.000,22.469) (116.678,23.355)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(115.200,18.252) (114.525,20.796) (114.203,22.222)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(130.950,22.677) (126.000,21.111) (122.850,20.270) (121.050,20.058) (120.150,20.058) (117.000,19.317) (115.200,18.252) (114.300,14.801) (113.175,12.615)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(125.550,24.123) (122.850,24.839) (122.175,24.890) (121.801,24.864)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(113.850,20.796) (114.259,22.318)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(113.850,18.252) (117.000,19.741) (120.150,20.375) (121.050,20.586) (122.850,21.006) (124.650,22.053) (125.550,24.123) (125.944,25.552) (126.337,26.159) (127.575,28.557)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(126.857,19.466) (125.550,19.304) (120.970,19.751) (120.321,19.447) (119.449,18.713) (118.550,17.891) (117.563,15.440) (116.212,12.602)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(130.950,23.917) (126.857,19.480) (124.200,15.236) (123.525,14.366) (122.950,14.117)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(119.449,18.713) (118.350,20.164) (117.000,21.111) (115.650,21.792) (114.975,22.157) (114.259,22.318)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(120.128,21.458) (118.800,21.531) (117.450,21.844) (115.650,22.053) (114.975,22.365) (114.259,22.318)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.203,22.222) (114.637,20.796) (115.425,18.238) (117.000,16.102) (119.250,14.366) (120.150,13.820)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(121.463,25.169) (121.387,25.742) (121.950,26.751) (123.525,28.149)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(130.950,22.872) (126.000,21.203) (122.850,20.362) (121.113,19.189) (120.243,18.602) (119.119,17.549) (119.025,15.222) (119.587,14.570) (120.150,13.916)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(112.725,12.602) (114.300,17.095) (114.525,18.238) (114.187,20.783) (114.259,22.305)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(112.500,12.615) (114.075,17.109) (114.300,18.252) (114.075,20.796) (114.203,22.222)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(121.383,25.150) (121.725,25.755) (121.950,26.058) (122.850,26.260) (128.700,25.755)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.259,22.318) (114.975,22.261) (115.650,21.949) (117.450,21.635) (118.800,21.006) (121.028,20.828) (122.850,20.796) (126.000,22.053) (128.700,23.299)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.259,22.318) (114.975,22.313) (115.650,22.001) (117.450,21.740) (118.800,21.216) (121.028,21.038) (122.850,21.216) (124.200,22.053) (125.100,24.123) (125.381,25.552) (125.662,26.159) (126.675,28.557)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(125.100,24.110) (123.750,25.234) (122.850,25.539) (121.950,25.438) (121.383,25.137) (121.950,25.336) (122.400,24.929) (122.850,24.007) (122.400,22.456) (121.050,19.728) (119.769,18.516) (118.936,17.742) (118.800,15.222) (119.362,14.570) (120.150,14.352) (120.820,14.273) (120.150,14.025) (118.800,13.040)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(120.128,21.458) (120.375,21.635) (120.544,22.053) (120.662,22.249)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(121.028,20.933) (118.800,21.111) (116.550,20.901) (115.200,21.111) (114.131,21.844) (113.932,22.228) (114.300,21.844) (115.200,21.426) (116.550,21.216) (118.800,21.635) (120.128,21.667) (121.028,21.667) (121.950,22.469) (122.400,24.020) (122.175,24.533) (121.801,24.864) (122.175,24.941) (122.850,24.941) (126.000,24.328) (128.700,24.123)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(127.125,28.557) (126.000,26.159) (125.662,25.552) (125.325,24.123) (124.425,22.053) (122.850,21.111) (121.028,20.933)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(126.225,25.552) (123.750,25.653) (122.850,25.755) (121.950,25.653) (121.488,25.182)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(120.150,20.270) (120.487,21.635) (120.662,22.249)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.750,18.252) (114.300,20.796) (114.203,22.222)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(112.950,12.615) (114.525,17.109) (114.750,18.252) (117.000,19.529) (120.150,20.270) (121.050,20.375) (122.850,20.901) (124.875,22.053) (125.775,24.123) (126.225,25.552) (126.675,26.159) (128.250,28.359)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(116.678,23.355) (117.169,22.885) (118.350,22.105) (120.150,20.164)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(115.200,14.801) (117.000,14.148) (118.800,13.929) (120.150,14.148) (120.623,14.088)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(116.100,18.252) (115.200,19.529) (114.750,20.796) (114.300,21.635) (114.203,22.222)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.750,13.040) (115.200,14.788) (116.100,18.238) (120.150,20.151) (121.050,20.151) (122.850,20.573) (126.000,21.413) (130.950,23.286)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(120.220,18.785) (120.600,18.785) (121.050,18.785) (121.513,18.418)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(114.184,22.250) (114.750,21.896) (115.650,21.635) (117.000,21.321) (118.350,20.586) (120.150,19.741) (121.050,19.529)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(116.550,12.602) (118.013,15.440) (119.028,17.655) (120.013,18.602) (121.050,19.516) (122.850,19.728) (126.000,20.362) (130.950,21.203)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(122.873,20.790) (121.748,19.346) (121.078,18.602)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(120.882,22.346) (122.873,20.790) (131.423,18.352)};
+      \draw[corbox, line width=1.1pt, fill=corfill, fill opacity=0.18] (axis cs:119,19) rectangle (axis cs:122.5,22.5);
+    \end{axis}
+    \begin{axis}[name=p2, at={(p1.south east)}, anchor=south west, xshift=1.1cm,
+      width=7.2cm, height=8cm, scale only axis=false,
+      xmin=-179, xmax=-171, ymin=-25, ymax=-17, axis equal image,
+      axis lines=box, axis line style={draw=none}, tick style={draw=none},
+      grid=major, grid style={gray!18, line width=0.4pt},
+      xtick={-179,-178,-177,-176,-175,-174,-173,-172,-171}, xticklabels={179$^\circ$W,178$^\circ$W,177$^\circ$W,176$^\circ$W,175$^\circ$W,174$^\circ$W,173$^\circ$W,172$^\circ$W,171$^\circ$W},
+      ytick={-25,-24,-23,-22,-21,-20,-19,-18,-17}, yticklabels={25$^\circ$S,24$^\circ$S,23$^\circ$S,22$^\circ$S,21$^\circ$S,20$^\circ$S,19$^\circ$S,18$^\circ$S,17$^\circ$S},
+      tick label style={font=\sffamily\tiny, text=gray!80!black},
+      xlabel={Longitude}, ylabel={Latitude}, label style={font=\sffamily\scriptsize},
+      title={\textsf{tonga \textbar{} 3 cables}\\[-1pt]{\scriptsize Box: corridor \textbar{} Blue: cable routes}},
+      title style={align=left, anchor=south west, at={(0,1)}, font=\sffamily\small},
+      clip=true,
+    ]
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-180.000,-23.906) (-186.300,-28.150)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-171.000,-13.699) (-170.696,-14.277)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-173.700,-11.944) (-176.400,-18.454) (-180.000,-23.906)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-176.400,-18.454) (-174.825,-18.560) (-173.984,-18.648)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-180.000,-19.305) (-175.950,-20.995) (-175.200,-21.133)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-180.000,-19.305) (-180.900,-18.667) (-181.563,-18.124)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-174.937,-19.730) (-174.600,-19.730) (-174.352,-19.814)};
+      \addplot[corroute, line width=0.55pt, no markers] coordinates {(-173.984,-18.648) (-174.262,-18.880) (-174.937,-19.730) (-175.162,-20.574) (-175.200,-21.133)};
+      \draw[corbox, line width=1.1pt, fill=corfill, fill opacity=0.18] (axis cs:-177,-23) rectangle (axis cs:-173,-19);
+    \end{axis}
+  \end{tikzpicture}}
+  \caption{The three study corridors and the cables that cross them.}
+  \label{fig:corridors}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+\noindent{\large\bfseries\color{heading} Each scenario: how much of the network stays connected}\par\smallskip
+{\small\color{subtitle} Targeted counts every country cut off in steps 1 to 10. Corridors remove every cable through the box.\\ Countries outside the giant component before any failure are not counted.}\par\medskip
+
+\begin{tikzpicture}
+\begin{axis}[name=left,width=.47\linewidth,height=.48\linewidth,xbar,bar width=15pt,
+ xmin=0,xmax=128,axis lines*=left,xtick={0,25,50,75,100},xticklabel={\pgfmathprintnumber{\tick}\%},
+ ytick={0,1,2,3,4},yticklabels={Targeted (10 removals),All three corridors,Tonga,Taiwan,Red Sea},
+ ymin=-.5,ymax=4.5,title={\small Share of countries in the giant component},
+ nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%},nodes near coords style={font=\small,anchor=west},clip=false,ymajorgrids=false]
+\addplot[fill=barteal,draw=none] coordinates {(62.7,0) (93.5,1) (97.8,2) (98.4,3) (94.6,4)};
+\end{axis}
+\begin{axis}[at={(left.east)},anchor=west,xshift=.08\linewidth,width=.33\linewidth,height=.48\linewidth,
+ xbar,bar width=15pt,xmin=0,xmax=75,axis lines*=left,xtick={0,20,40,60},ytick=\empty,ymin=-.5,ymax=4.5,
+ title={\small Countries cut off},nodes near coords,nodes near coords style={font=\small,anchor=west},clip=false,ymajorgrids=false]
+\addplot[fill=barteal,draw=none] coordinates {(56,0) (9,1) (1,2) (0,3) (7,4)};
+\end{axis}
+\end{tikzpicture}
+\par\smallskip{\scriptsize\color{subtitle} Source: TeleGeography Submarine Cable Map (snapshot 4 Nov 2026); project simulations.}
+  \caption{Share of countries left in the giant component, and countries cut off, in each scenario.}
+  \label{fig:compare}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{map_scenario_exposure.png}
+  \caption{Landing points coloured by how many scenarios cut their country off. Outlined boxes mark the three study corridors.}
+  \label{fig:exposure}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Top ten countries under each centrality measure. Countries in bold are also in the betweenness top ten. UAE is the United Arab Emirates.}
+  \label{tab:centrality}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{rlllll}
+    \toprule
+    Rank & Betweenness & Degree & Closeness & Eigenvector & PageRank \\
+    \midrule
+    1 & United States & \textbf{United States} & \textbf{United States} & \textbf{France} & \textbf{United States} \\
+    2 & United Kingdom & \textbf{France} & \textbf{France} & Egypt & \textbf{United Kingdom} \\
+    3 & France & \textbf{Portugal} & \textbf{Spain} & UAE & \textbf{France} \\
+    4 & Spain & Egypt & \textbf{United Kingdom} & Saudi Arabia & Italy \\
+    5 & Australia & Italy & \textbf{Malaysia} & Italy & \textbf{Portugal} \\
+    6 & Singapore & \textbf{Spain} & \textbf{Singapore} & India & Egypt \\
+    7 & Brazil & Saudi Arabia & Thailand & Pakistan & \textbf{Oman} \\
+    8 & Oman & UAE & Indonesia & \textbf{Portugal} & \textbf{Spain} \\
+    9 & Malaysia & India & China & \textbf{Spain} & Saudi Arabia \\
+    10 & Portugal & \textbf{Oman} & Vietnam & \textbf{Oman} & UAE \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{In-service cables whose route touches each corridor box. These are the cables removed in the corridor failure scenarios.}
+  \label{tab:corridorcables}
+  \footnotesize
+  \begin{tabular}{lr>{\raggedright\arraybackslash}p{0.72\textwidth}}
+    \toprule
+    Corridor & Cables & Cable names \\
+    \midrule
+    Red Sea & 14 & 2Africa; Aden-Djibouti; Asia Africa Europe-1 (AAE-1); Djibouti Africa Regional Express 1 (DARE 1); Eastern Africa Submarine System (EASSy); Europe India Gateway (EIG); FALCON; FEA; IMEWE; MENA Cable System/Gulf Bridge International; PEACE Cable; SEACOM/Tata TGN-Eurasia; SeaMeWe-4; SeaMeWe-5 \\
+    \addlinespace
+    Taiwan & 11 & APCN-2; Asia-America Gateway (AAG); Asia Direct Cable (ADC); Asia Pacific Gateway (APG); Asia Submarine-cable Express (ASE)/Cahaya Malaysia; EAC-C2C; FLAG North Asia Loop/REACH North Asia Loop; Southeast Asia-Japan Cable (SJC); Southeast Asia-Japan Cable 2 (SJC2); Tata TGN-Intra Asia (TGN-IA); TPU \\
+    \addlinespace
+    Tonga & 3 & Hawaiki; Tonga Cable; Tonga Domestic Cable Extension (TDCE) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Order of targeted removal (highest betweenness, recalculated after each removal) and the giant component as a percentage of all 185 countries after each step. Before any removal it is 98.4\%. UAE is the United Arab Emirates.}
+  \label{tab:removal}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{rlr@{\hspace{1em}}rlr@{\hspace{1em}}rlr}
+    \toprule
+    Step & Country & \% & Step & Country & \% & Step & Country & \% \\
+    \midrule
+    1 & United States & 97.8 & 15 & Guam & 46.0 & 29 & Singapore & 36.2 \\
+    2 & Australia & 97.3 & 16 & Oman & 44.3 & 30 & Yemen & 35.7 \\
+    3 & United Kingdom & 96.2 & 17 & Italy & 43.8 & 31 & Malaysia & 35.1 \\
+    4 & Mexico & 95.7 & 18 & Greece & 42.2 & 32 & Thailand & 34.6 \\
+    5 & Brazil & 95.1 & 19 & South Africa & 41.6 & 33 & Sri Lanka & 34.1 \\
+    6 & Trinidad and Tobago & 94.6 & 20 & Portugal & 41.1 & 34 & Bangladesh & 27.6 \\
+    7 & French Guiana & 94.0 & 21 & Spain & 40.5 & 35 & Virgin Is.\ (U.K.) & 27.6 \\
+    8 & Suriname & 93.5 & 22 & Egypt & 40.0 & 36 & Virgin Is.\ (U.S.) & 27.6 \\
+    9 & Netherlands & 70.8 & 23 & India & 39.5 & 37 & Cura\c{c}ao & 27.6 \\
+    10 & Micronesia & 62.7 & 24 & Saudi Arabia & 38.9 & 38 & Cuba & 27.6 \\
+    11 & Japan & 62.2 & 25 & UAE & 38.4 & 39 & Cyprus & 25.9 \\
+    12 & Taiwan & 61.6 & 26 & Djibouti & 37.8 & 40 & Morocco & 25.4 \\
+    13 & Turkey & 49.7 & 27 & Pakistan & 37.3 & & & \\
+    14 & France & 48.1 & 28 & Qatar & 36.8 & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Countries reported affected by the 2024 Red Sea cuts and how the model treats them. ``Lost a cable'' means at least one of the country's cables crosses the Red Sea box. The last column fails only the four cables damaged in 2024.}
+  \label{tab:validation}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llccc}
+    \toprule
+    Country & Source & \shortstack{Lost a\\cable} & \shortstack{Cut off in\\Red Sea} & \shortstack{Cut off,\\2024 cables} \\
+    \midrule
+    Djibouti & Kentik; NetBlocks & Yes & Yes & No \\
+    Kenya & Kentik (IODA) & Yes & No & No \\
+    Mozambique & Kentik (IODA) & Yes & Yes & No \\
+    Saudi Arabia & Kentik & Yes & No & No \\
+    Tanzania & Kentik (IODA) & Yes & Yes & No \\
+    Uganda & Kentik (IODA) & No & No & No \\
+    UAE & Kentik & Yes & No & No \\
+    Vietnam & Kentik & Yes & No & No \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Real network compared with 100 random networks of the same size (mean and standard deviation).}
+  \label{tab:baseline}
+  \begin{tabular}{lrr}
+    \toprule
+    Measure & Real network & Random networks \\
+    \midrule
+    Average degree & 18.12 & 18.12 (0) \\
+    Average path length & 2.63 & 2.05 (0.003) \\
+    Global clustering & 0.637 & 0.098 (0.003) \\
+    Maximum degree & 72 & 29.6 (1.7) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Corridor failure results. Share is the giant component as a share of all 185 countries.}
+  \label{tab:corridor}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Scenario & Cables & Edges removed & Giant & Share & Components & Cut off \\
+    \midrule
+    Red Sea & 14 & 1,290 & 175 & 94.6\% & 9 & 7 \\
+    Taiwan & 11 & 178 & 182 & 98.4\% & 3 & 0 \\
+    Tonga & 3 & 11 & 181 & 97.8\% & 4 & 1 \\
+    All three & 28 & 1,479 & 173 & 93.5\% & 11 & 9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

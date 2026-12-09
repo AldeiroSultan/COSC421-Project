@@ -3,71 +3,63 @@
 \section{Related Work}
 \label{sec:related}
 
-Our work sits between four lines of research, which are how networks fail, network studies of the submarine cable system, failures caused by one physical event, and adding links to make a network stronger.
+Our literature review falls into four categories: failure and attack tolerance; network studies of the submarine cable system; hazards and observed cable faults; and geographically correlated failures, along with work on adding links to improve network robustness.
 
 \subsection{Failure and Attack Tolerance}
 
-Robustness is usually measured by how the giant component, the largest group of nodes that can still reach each other, shrinks as nodes are removed.
-Which nodes are removed matters.
-Betweenness centrality counts the share of shortest paths that pass through a node, so high-betweenness nodes act as bridges.
-Albert, Jeong and Barab\'asi showed that networks with a few very well connected nodes tolerate random failure but break down when those nodes are removed on purpose \cite{albert2000}.
-Cohen et al.\ found that the Internet tolerates the random removal of a very large share of its nodes \cite{cohen2000}, and Holme et al.\ compared ways of choosing what to remove, including recalculating a centrality measure after each removal \cite{holme2002}.
-Removing the highest-betweenness node, recalculating and repeating is now a standard targeted attack, so we use it as our first scenario.
-However, all of this work removes elements in order of importance.
-It does not ask where the removed elements are in space, which is the question a regional event poses.
+To measure how badly a network fails, we look at its resistance to failure, i.e.\ how much the giant component shrinks as we remove nodes.
+To do this, we use betweenness centrality, which is the proportion of shortest paths that go through a node \cite{freeman1977}. In our case, a node with high betweenness acts as a bridge.
+Another related concept is that of an articulation point, which is a single node whose removal would split the network into separate components.
+To work out whether a network is unusual, you would normally compare it to a random network of the same size (e.g.\ an Erd\H{o}s--R\'enyi network, in which every pair of nodes is equally likely to be connected \cite{erdos1959}).
+Albert, Jeong and Barab\'asi showed that networks with a few highly connected nodes are robust to random failure but will not survive a targeted attack on those nodes \cite{albert2000}.
+Holme et al.\ then went on to compare various methods for deciding which nodes and edges to remove, including the option of recalculating the centrality measure after each removal \cite{holme2002}.
+Removing the node with the highest betweenness, recalculating, and repeating is now the standard targeted attack, so we use that as our first scenario.
+However, this work removes elements in order of importance and does not ask where those removed elements are in space, which is precisely the question a regional event would raise.
 
 \subsection{Network Studies of the Submarine Cable System}
 
-Several studies model the cable system as a network.
-Omer, Nilchiani and Mostashari built an early model to measure the resilience of the trans-oceanic cable system \cite{omer2009}.
-Zhang et al.\ built a country-level network and found that countries beside strait chokepoints hold important positions, and that removing nodes with high betweenness sharply reduces network function \cite{zhang2022}.
-Xie and Wang studied the spatial pattern of the network and identified strategic pivots and channels, ranking Singapore highest among pivots and the Gulf of Aden and the Strait of Malacca highest among channels \cite{xiewang2023}.
-Their channels point at the same places as our corridors, but their abstract describes a ranking and not a simulation of losing every cable in a channel.
+From the papers, we have two studies that rank the countries and places in the cable network.
+Zhang et al.\ built a country-level network and found that countries situated at or near strait chokepoints have very important positions and that removing nodes of high betweenness has a very significant effect on network performance \cite{zhang2022}.
+Xie and Wang looked at the network's spatial pattern and identified the key strategic pivots and channels. Singapore was the key pivot and the Gulf of Aden and the Strait of Malacca were the key channels \cite{xiewang2023}.
+Both papers point to the same places as our corridors, but one simply strips out the nodes and the other provides a ranking. Neither of them therefore actually simulates the situation of having lost every cable in a channel.
 
-The closest study to ours is by Franken et al., who ask how vulnerable each country is to cable failure \cite{franken2022}.
-They model countries and territories as a multigraph, so parallel cables stay separate edges, as ours do, and they count cross-border land cables as alternatives.
-Their scenarios remove the top one, two or three cables of a country, ranked by bandwidth, and they motivate this with the 2006 Taiwan and 2008 Egypt incidents.
-They find 15 states and territories with no redundancy and 28 more with partial redundancy, and they show that less developed countries are more exposed.
-However, their cables are chosen by capacity within one country and not by where they lie, and they measure the bandwidth a country keeps and not what happens to the rest of the network.
-Because of this, they cannot show that one regional event removes cables for many countries at once, or how the network breaks into parts.
-Other work maps the system without simulating failure \cite{bischof2018,nautilus2023}, and shows that routes seen in measurements can depend on the same cable.
+The closest study is Franken et al.'s, which looks at how vulnerable each country is to cable failure \cite{franken2022}.
+They model countries and territories as a multigraph (a network in which two nodes can be joined by more than one edge) so that parallel cables remain as separate edges as in our case, and cross-border land cables are treated as alternatives.
+Their scenarios essentially involve the removal of a country's top one, two, or three cables by bandwidth, and their two-cable scenario is based on events such as the 2006 Taiwan cut and the 2008 Egypt cut.
+They found 15 states and territories with no redundancy and 28 more that would lose all connectivity if their top two or three cables failed. They also show that the less developed countries are the most exposed.
+They select cables on the basis of capacity in a country rather than where the cable is physically situated. They look at the country's bandwidth rather than what happens to the rest of the network.
+They cannot demonstrate that one regional event leads to the removal of cables in multiple countries at the same time, nor can they show the network fragmenting.
 
 \subsection{Hazards and Observed Failures}
 
-Cable faults are common and mostly local.
-Franken et al.\ report about 100 faults a year, caused mainly by fishing (38\%) and anchors (25\%) \cite{franken2022}.
-Yeo et al.\ combined a 40-year database of 5,113 faults with an analysis of 24 island groups \cite{yeo2026}.
-They found that more than 75\% of faults on island-connecting systems occurred within 300 km of a coast, and that 71.4\% of faults had human causes.
-They found no significant link between natural hazard exposure and fault occurrence, but they note that extreme natural events can still damage several cables at once.
-However, their study is about fault statistics and does not model what faults do to connectivity.
+Cable faults are common, and the majority of them are local.
+Franken et al.\ report over 100 faults per year, the majority being due to fishing (38\%) and anchors (25\%) \cite{franken2022}.
+Yeo et al.\ support this using a 40-year database of 5,113 faults and an analysis of 24 island groups, which shows that over 75\% of the faults occurred within 300 km of a coast and that 71.4\% had a human cause \cite{yeo2026}.
+They found no significant association between exposure to natural hazards and fault occurrence.
+However, their study is purely concerned with fault statistics and does not actually model the impact of faults on connectivity.
 
-The three events in the introduction show how one local cause removes several cables.
-The effect on traffic was uneven in 2024.
-Kentik observed disruptions for networks in East Africa, Djibouti and the Gulf, while Cloudflare reported no loss of traffic in the East African countries said to be affected \cite{kentik2024,belson2024}.
-This matters for our validation, because a cut cable does not always mean a visible outage.
+The impact on traffic in 2024 was mixed: Kentik saw disruption for networks in East Africa, Djibouti and the Gulf, while Cloudflare reported no traffic loss in the East African countries which were said to be affected \cite{kentik2024,belson2024}.
+This is important for our validation, as a cut cable does not necessarily result in an outage that you can see.
 
 \subsection{Geographically Correlated Failures and Adding Links}
 
-Some work studies networks that fail because of one physical event.
-Neumayer et al.\ model a disaster as a line segment or a disk on a planar network, give algorithms to find the worst-case location, and test them on a real backbone network \cite{neumayer2011}.
-Neumayer and Modiano study network reliability when failures are geographically correlated \cite{neumayer2010}.
-These studies justify a location-based failure.
-However, they use idealized shapes on terrestrial fiber networks, not the real corridors of known submarine events, and they do not work at the level of the countries that depend on the cables.
+Another cause of network faults is a physical event which affects one area.
+Neumayer et al.\ model a disaster as a line segment or a disk on a planar network and give algorithms to find the worst-case location, which they test on a real backbone network \cite{neumayer2011}.
+This is consistent with a location-based failure such as ours.
+They use idealized shapes on terrestrial fiber networks rather than the actual corridors of the known submarine events, and they do not operate at the level of the countries that actually use the cables.
 
-Network science also asks how to make a network harder to break.
-Schneider et al.\ showed that swapping the ends of edges can sharply raise robustness against malicious attack without changing the degree of any node \cite{schneider2011}, and Beygelzimer et al.\ studied how modifying a limited number of edges changes robustness \cite{beygelzimer2005}.
-These methods treat the network as an abstract graph.
-A real cable has a route, and a route can fall in the same hazard zone as the cables it is meant to back up.
-Thus, a new cable only helps if it avoids the corridor that fails.
+Network science also looks at how to make a network more resilient to attack.
+Schneider et al.\ showed that you can vastly improve your protection against a malicious attack simply by swapping the ends of pairs of edges, with no change whatsoever to the degree of any node \cite{schneider2011}.
+However, that treats the network as an abstract graph, while a real cable has a route, and that route can end up in the very hazard zone that the cables it is meant to back up are in.
+So a new cable only helps if it avoids the failed corridor.
 
 \subsection{Gap and How We Address It}
 
-The gaps we address are:
+Putting these papers together, the gaps we found and how we address them are:
 \begin{itemize}
-  \item We did not find a study that compares removing the most central countries with removing every cable through a real corridor, on the same global network and in the same units.
-  \item Franken et al.\ include multi-cable loss, but their cables are the largest of each country and not the cables that share a location. A shared corridor can remove all of a country's cables at once, even when it has many. We model that case and measure what happens to the network as a whole.
-  \item Methods for adding links treat the network as abstract. We test candidate cables against the same corridor scenarios, and the best ones keep only two more countries connected.
-  \item The Red Sea scenario can be compared with a documented event, and the match turns out to be weak.
+  \item To our knowledge, we did not come across a study that looked at removing the most central countries versus removing every cable along a real corridor on the same global network. We took the same multigraph and ran both scenarios (removing the most central nodes and removing every link along a real corridor) to the same number of links, and then compared those against random loss of the same size.
+  \item Franken et al.\ do include multi-cable loss, but their cables are the largest in each country rather than the cables that share a location. A shared corridor can remove all of a country's cables at once (even if it has many), so we model that scenario and look at the effect on the network as a whole.
+  \item The earlier work had ranked the countries one scenario at a time. We have now identified the countries which are cut off in more than one scenario and those which are reliant on one or two cables.
+  \item Methods for adding links treat the network as abstract, so we test the candidate cables against the same corridor scenarios.
+  \item We can compare our Red Sea scenario with a known event, so we check it against the countries that were reported to have been affected by the 2024 cuts.
 \end{itemize}
-
-Our model is unweighted and uses submarine links only, while Franken et al.\ weight cables by bandwidth and count land cables, so the two approaches complement each other.

@@ -1,0 +1,146 @@
+\section{Results}
+\label{sec:results}
+
+This section reports what we found in answer to our research questions in the order in which we asked them.
+
+\subsection{Baseline Network (Research Question 1)}
+
+The network has 3 components and the giant component contains 182 countries (98.4\%).
+Table~\ref{tab:baseline} in Appendix~\ref{sec:appendix} shows a comparison with the random graphs.
+The average degree is 18.12 in both (the same by construction), but the real network clusters considerably more (0.637 against 0.098, about six times as much) and has a longer average path length (2.63 against 2.05), which means it is far more locally connected than a random network of the same size.
+Many countries have less than 5 links, a few have more than 50 (see Figure~\ref{fig:degree} in Appendix~\ref{sec:appendix}) and Figure~\ref{fig:network} shows the network.
+
+The US has both the highest betweenness (0.432) and the highest degree (72), then the UK (0.130) and France (0.098) in terms of betweenness.
+
+
+
+
+Different measures also select different countries (Table~\ref{tab:centrality} in Appendix~\ref{sec:appendix}).
+Only four to six of the top ten under degree, closeness, eigenvector centrality and PageRank are also in the betweenness top ten.
+The US tops four of the five measures but is absent from the eigenvector top 10 which is in the Europe, Red Sea and India cluster.
+
+\subsection{Targeted Failure (Research Question 2)}
+
+The first to go are the US, Australia, the UK, Mexico and Brazil (the full order is in Table~\ref{tab:removal}).
+After eight removals the giant component only drops from 98.4\% to 93.5\%, but when the Netherlands is removed at step 9 it plummets to 70.8\%.
+After 20 removals we are left with 41.1\% of the countries in the giant component (76 countries) and the network now has 12 components (Figure~\ref{fig:attack} in Appendix~\ref{sec:appendix}).
+The baselines are completely different in their behavior.
+After 20 removals the giant component is 84.9\% for highest degree and 87.0\% for random failure. After 40 it is 25.4\% for betweenness, 72.4\% for degree and 75.4\% for random failure.
+Removing the biggest hubs therefore does pretty much the same damage as random failure.
+
+\subsection{Corridor Failure (Research Question 2)}
+
+The cables in each corridor are listed in Table~\ref{tab:corridorcables}.
+The corridors do considerably less damage to the giant component (see Table~\ref{tab:corridor} and Figure~\ref{fig:corridors} in Appendix~\ref{sec:appendix}).
+The Red Sea corridor leaves 94.6\% of countries connected, with Bangladesh, Djibouti, Gibraltar, Mozambique, Seychelles, Tanzania and Yemen all isolated.
+The Tonga corridor isolates Tonga and the Taiwan corridor isolates no country.
+When all three corridors fail simultaneously Vietnam is cut off, which does not happen in any one corridor.
+
+\subsection{Targeted versus Corridor Failure (Research Question 2)}
+
+Putting the two failure types alongside each other really does highlight how different they are (Figure~\ref{fig:compare}).
+The 20 step targeted run removes 1,169 edges which is less than the Red Sea corridor (1,290) or the three corridors combined (1,479). So in order to make a fair comparison more steps are needed.
+Table~\ref{tab:compare} shows the matches: the Red Sea corridor matches step 21 (Spain removed) and the combined run matches step 23 (India removed).
+These corridors remove 43.7\% and 50.1\% of all the links respectively so for the same amount of link loss targeted removal does a lot more damage to the giant component.
+
+\begin{table}
+  \centering
+  \caption{Each corridor was matched to the targeted step with the closest number of edges removed and to random removal of the same number of edges (200 runs). Share is the size of the giant component as a proportion of all countries.}
+  \label{tab:compare}
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Scenario & \shortstack{Edges\\removed} & \shortstack{Share of\\links} & \shortstack{Targeted\\step} & \shortstack{Targeted\\share} & \shortstack{Corridor\\share} & \shortstack{Random\\share} \\
+    \midrule
+    Red Sea & 1,290 & 43.7\% & 21 & 40.5\% & 94.6\% & 95.4\% \\
+    Taiwan & 178 & 6.0\% & 1 & 97.8\% & 98.4\% & 98.3\% \\
+    Tonga & 11 & 0.4\% & 0 & 98.4\% & 97.8\% & 98.4\% \\
+    All three & 1,479 & 50.1\% & 23 & 39.5\% & 93.5\% & 94.3\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+However the random runs complicate that result.
+Deleting 1,290 random edges leaves 95.4\% of the countries connected on average (range 91.4\% to 98.4\% over 200 runs) and the Red Sea corridor at 94.6\% is within that range.
+So by giant component size alone a corridor looks like a random loss of the same number of links.
+
+The difference is in which countries end up being cut off (Table~\ref{tab:null}).
+The Red Sea corridor isolates 7, the random edge runs isolate an average of 5.4 and a maximum of 13.
+However four of the seven Red Sea countries (Djibouti, Tanzania, Mozambique and Yemen) have four or more cables each, whereas in the random edge runs the average was only 0.16 such countries and no run had more than three.
+When all three corridors fail, 5 of the 9 isolated countries have four or more cables (vs 0.29 at random).
+The Tonga corridor is by far the clearest case as it only deletes 11 edges and yet still cuts off Tonga (11 random edges almost never do, 0.03 countries on average).
+
+Matching on edges has one weakness in that a cable which terminates in a number of countries becomes a number of edges.
+The 14 Red Sea cables make up just 4.2\% of the 330 international cables, yet they carry 43.7\% of all the links.
+Fourteen random cables cut off only 1.1 countries on average (Table~\ref{tab:null}).
+
+\begin{table}
+  \centering
+  \caption{Countries cut off by each corridor and by random removal of the same number of edges or of cables (200 runs each, mean and maximum). ``4+'' counts cut-off countries with four or more international cables.}
+  \label{tab:null}
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{Countries cut off} & \multicolumn{3}{c}{Cut off with 4+ cables} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Scenario & Corridor & \shortstack{Random\\edges} & \shortstack{Random\\cables} & Corridor & \shortstack{Random\\edges} & \shortstack{Random\\cables} \\
+    \midrule
+    Red Sea & 7 & 5.4 (13) & 1.1 (7) & 4 & 0.16 (3) & 0.005 (1) \\
+    Taiwan & 0 & 0.2 (2) & 0.95 (9) & 0 & 0 (0) & 0 (0) \\
+    Tonga & 1 & 0.03 (2) & 0.14 (3) & 0 & 0 (0) & 0 (0) \\
+    All three & 9 & 7.6 (17) & 2.3 (11) & 5 & 0.29 (3) & 0.005 (1) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+\subsection{Exposure across Scenarios (Research Question 3)}
+
+Of the 185 countries, 29 are served by just one international cable and 27 more by just two. So 56 countries are on one or two cables.
+Of the 185 countries 122 are cut off in no scenario, 62 in just one scenario and only 1 in two.
+That country is Tonga, which is cut off in both the targeted run and the Tonga corridor.
+The first 10 targeted steps have resulted in 56 countries being cut off at some stage and seven countries are only cut off in the Red Sea corridor.
+Six countries are articulation points in the baseline network (Canada, the DRC, Fiji, Russia, Sweden and the UK).
+Table~\ref{tab:cutoff} lists the countries that a corridor cuts off and Figure~\ref{fig:exposure} shows how many scenarios cut off each country.
+None of them are hubs as all have betweenness below 0.011 and the Red Sea countries are below 0.006.
+
+\begin{table}
+  \centering
+  \caption{Countries cut off by a corridor, with their number of international cables and baseline betweenness.}
+  \label{tab:cutoff}
+  \footnotesize
+\begin{tabular}{llrr}
+    \toprule
+    Country & Cut off in & Cables & Betweenness \\
+    \midrule
+    Gibraltar & Red Sea & 1 & 0.000 \\
+    Bangladesh & Red Sea & 2 & 0.000 \\
+    Tonga & Tonga & 2 & 0.000 \\
+    Seychelles & Red Sea & 3 & 0.001 \\
+    Mozambique & Red Sea & 4 & 0.000 \\
+    Yemen & Red Sea & 4 & 0.001 \\
+    Tanzania & Red Sea & 5 & 0.000 \\
+    Vietnam & All three only & 6 & 0.011 \\
+    Djibouti & Red Sea & 8 & 0.006 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+\subsection{Validation against the 2024 Red Sea Cuts (Research Question 4)}
+
+Our hand made list has eight reported countries (Table~\ref{tab:validation}) namely Djibouti, Kenya, Mozambique, Saudi Arabia, Tanzania, Uganda, the UAE and Vietnam.
+Three of them are also cut off in the Red Sea scenario (Djibouti, Mozambique and Tanzania) and the other five are misses.
+In addition, four of our seven cut-off countries were never reported on, so they are false alarms (Bangladesh, Gibraltar, Seychelles and Yemen).
+Every reported country lost at least one cable in the corridor, with the exception of Uganda. 
+When only the cables which failed in 2024 fail, the model cuts off Gibraltar and none of the reported countries.
+
+\subsection{Protection (Research Question 5)}
+\label{sec:protection}
+
+We tested 218 candidate cables and only 32 of them kept any country connected.
+None help the Taiwan corridor; 27 help in the Red Sea corridor and 5 help in the Tonga corridor.
+The best eight keep two more countries in the giant component and all eight are Red Sea candidates (Seychelles to Mayotte, Mauritius, R\'eunion or Malaysia, and Tanzania to Mayotte, Uganda, R\'eunion or Malaysia).
+For Tonga a link to Niue, Samoa, Wallis and Futuna, Malaysia or the Cook Islands would keep Tonga connected.
